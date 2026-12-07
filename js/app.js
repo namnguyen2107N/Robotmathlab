@@ -321,6 +321,7 @@ class AppController {
     if (btnSplashLogout) {
       btnSplashLogout.style.display = account ? 'inline-flex' : 'none';
     }
+    this.syncHeaderLanguage();
 
     // 5. Điều hướng theo hash - TÁCH BIỆT HOÀN TOÀN START SCREEN VÀ GAME SCREEN
     if (hash === '#start' || hash === '#welcome') {
