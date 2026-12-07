@@ -19,8 +19,8 @@ window.Task2Fix = {
   taglineVi: 'Kiểm tra, phát hiện, giải thích và điều chỉnh',
 
   // Problem description: neutral, accurate
-  descriptionEn: 'A robot travels a [distance]* of 1.2 [kilometer]* (1,2 km) at a constant [speed]* of 4 [meter]* per second (4 m/s). How many minutes does the [robot]* need to [reach]* the [destination]*? First, test the proposed plan ([time]* = 240 s) on the Virtual Robot Track, observe where the robot stops, and verify the outcome!',
-  descriptionVi: 'Một rô-bốt đi quãng đường 1,2 km với vận tốc không đổi 4 m/s. Hỏi rô-bốt cần bao nhiêu phút để đến đích? Trước tiên, hãy chạy thử phương án đề xuất (thời gian 240 giây) trên Virtual Robot Track, quan sát điểm dừng của rô-bốt và kiểm chứng kết quả!',
+  descriptionEn: 'A robot needs to travel 1,2 kilometers at a constant speed of 4 meters per second. How many minutes does the robot need to reach the destination?',
+  descriptionVi: 'Một rô-bốt cần di chuyển quãng đường 1,2 km với vận tốc không đổi 4 mét/giây. Hỏi rô-bốt cần bao nhiêu phút để đến đích?',
 
   // Problem parameters
   trackLength: 1400, // 1400m track on canvas (allows clear view of 960m stop and 1200m target)
@@ -39,7 +39,7 @@ window.Task2Fix = {
     promptVi: 'Xác định các dữ kiện và phép đổi đơn vị từ đề bài:',
     fields: [
       { key: 'distance_km', label: 'Given Distance (km)', unit: 'km', expected: 1.2 },
-      { key: 'distance_m', label: 'Convert to meters (1,2 km = ? m)', unit: 'm', expected: 1200 },
+      { key: 'distance_m', label: 'Convert to meters', unit: 'm', expected: 1200 },
       { key: 'speed', label: 'Speed (v)', unit: 'm/s', expected: 4 }
     ],
     targetQuestionEn: 'What is the required target quantity and unit to find?',
@@ -53,17 +53,15 @@ window.Task2Fix = {
 
   // Step 2: Plan
   step2: {
-    promptEn: 'Calculate the mathematical time required to travel 1200 m (1.2 km):',
-    promptVi: 'Tính toán thời gian lý thuyết cần thiết để đi hết 1200 m (1,2 km):',
-    proposedNoteEn: '📋 Unit conversion: 1.2 km = 1200 m.',
-    proposedNoteVi: '📋 Phép đổi đơn vị: 1,2 km = 1200 m.',
+    promptEn: 'Calculate the time required to reach the destination:',
+    promptVi: 'Tính thời gian cần thiết để đến đích:',
     formulaOptions: [
-      { id: 'f1', text: 'Time = 1200 ÷ 4  (t = s ÷ v)', formula: 't = s ÷ v', correct: true },
-      { id: 'f2', text: 'Time = 1200 × 4 = 4800 s  (t = s × v)', formula: 't = s × v', correct: false },
-      { id: 'f3', text: 'Time = 1200 - 4 = 1196 s  (t = s - v)', formula: 't = s - v', correct: false }
+      { id: 'f1', text: 'Time = Distance ÷ Speed', formula: 't = s ÷ v', correct: true },
+      { id: 'f2', text: 'Time = Distance × Speed', formula: 't = s × v', correct: false },
+      { id: 'f3', text: 'Time = Distance − Speed', formula: 't = s - v', correct: false }
     ],
-    calcPromptEn: 'Enter the calculated time in seconds (1200 ÷ 4):',
-    calcPromptVi: 'Nhập thời gian tính bằng giây (1200 ÷ 4):',
+    calcPromptEn: 'Enter the calculated time in seconds:',
+    calcPromptVi: 'Nhập thời gian tính bằng giây:',
     expectedResult: 300,
     resultUnit: 's',
     projectedParamsEn: 'Theoretical time needed for 1200m:',
@@ -76,10 +74,8 @@ window.Task2Fix = {
     promptVi: 'Chạy thử phương án đề xuất (Thời gian = 240 giây) trên Virtual Robot Track để quan sát kết quả:',
     defaultSpeed: 4,
     defaultTime: 240, // 240 seconds standardized trial run
-    canEditSpeed: false,
-    canEditTime: false,
-    noteEn: 'Watch the track ruler carefully: observe where the robot stops and compare it with the 1200m destination marker.',
-    noteVi: 'Quan sát kỹ thước đo đường chạy: xem rô-bốt dừng lại ở mốc nào và đối chiếu với vạch đích 1200 m.'
+    canEditSpeed: true,
+    canEditTime: true
   },
 
   // Step 4: Look Back
@@ -93,8 +89,8 @@ window.Task2Fix = {
     discrepancyQuestionEn: 'What do you observe on the track?',
     discrepancyQuestionVi: 'Em nhận thấy điều gì trên đường chạy?',
     discrepancyOptions: [
-      { id: 'shortfall_960m', label: 'The robot stopped at 960m (before the 1200m marker)', correct: true },
-      { id: 'overshot_1200m', label: 'The robot traveled beyond the 1200m marker', correct: false },
+      { id: 'shortfall_960m', label: 'The robot stopped before the destination marker', correct: true },
+      { id: 'overshot_1200m', label: 'The robot traveled beyond the destination marker', correct: false },
       { id: 'stopped_start', label: 'The robot stopped at the start line', correct: false }
     ],
 
@@ -103,7 +99,7 @@ window.Task2Fix = {
     diagnosisQuestionEn: 'Why do you think this happened?',
     diagnosisQuestionVi: 'Theo em, tại sao điều này xảy ra?',
     diagnosisOptions: [
-      { id: 'ran_240s_only', label: 'At 4 m/s for only 240s, the robot travels 4 × 240 = 960m (short of 1200m)', correct: true },
+      { id: 'ran_240s_only', label: 'The running time was too short', correct: true },
       { id: 'target_moved', label: 'The target destination moved further away', correct: false },
       { id: 'speed_slowed', label: 'The robot stopped because the battery drained', correct: false }
     ],

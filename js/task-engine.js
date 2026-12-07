@@ -59,7 +59,9 @@ class TaskEngine {
       const internalValue = String(internalInput?.value ?? '').trim();
       return parsePositiveParameter(internalValue || fallback);
     };
-    const speed = readParameter(speedEntry, speedInput, this.studentInputs.step3.speed);
+    const speed = speedEntry
+      ? parsePositiveParameter(speedEntry.value)
+      : readParameter(speedEntry, speedInput, this.studentInputs.step3.speed);
     const time = readParameter(timeEntry, timeInput, this.studentInputs.step3.time);
 
     if (!Number.isFinite(speed) || !Number.isFinite(time)) {
@@ -1262,12 +1264,10 @@ class TaskEngine {
       calcResult: calcVal
     };
 
-    // Keep a validated result for the simulation without displaying it in the
-    // next step's input field. The learner may still enter a different value.
+    // Keep the calculated time for the simulation. Speed must be entered by
+    // the learner in Step 3, including when it was calculated in Step 2.
     const targetParam = this.taskConfig.step3?.targetParam;
-    if (targetParam === 'speed' && this.taskConfig.step3?.canEditSpeed) {
-      this.studentInputs.step3.speed = calcVal;
-    } else if (targetParam === 'time' && this.taskConfig.step3?.canEditTime) {
+    if (targetParam === 'time' && this.taskConfig.step3?.canEditTime) {
       this.studentInputs.step3.time = calcVal;
     }
 
@@ -1320,10 +1320,12 @@ class TaskEngine {
 
     container.innerHTML = `
       <div class="step-view animate-fade-in">
-        <p class="step-instruction">
-          <strong>${s3.promptEn}</strong><br/>
-          ${isVi ? `<small class="text-muted">${s3.promptVi}</small>` : ''}
-        </p>
+        ${s3.promptEn ? `
+          <p class="step-instruction">
+            <strong>${s3.promptEn}</strong><br/>
+            ${isVi && s3.promptVi ? `<small class="text-muted">${s3.promptVi}</small>` : ''}
+          </p>
+        ` : ''}
 
         ${s3.noteEn ? `
           <div class="alert-box-info">
@@ -1339,11 +1341,10 @@ class TaskEngine {
               <span class="unit-tag">${task.speedUnit}</span>
             </label>
             ${s3.canEditSpeed ? `
-              <input type="hidden" id="param-speed" value="${internalSpeed}" />
-              <input type="number" step="any" id="param-speed-entry" class="input-field" value="" placeholder="${t('s3_param_placeholder')}" />
+              <input type="number" step="any" id="param-speed-entry" class="input-field" value="${internalSpeed}" placeholder="${t('s3_param_placeholder')}" />
             ` : `
               <input type="hidden" id="param-speed" value="${prefilledSpeed}" />
-              <div class="locked-field-badge" id="param-speed-display">${prefilledSpeed} ${task.speedUnit} (${t('s3_speed_locked')})</div>
+              <div class="locked-field-badge" id="param-speed-display">${prefilledSpeed} ${task.speedUnit}</div>
             `}
           </div>
 
@@ -1354,11 +1355,11 @@ class TaskEngine {
             </label>
             ${s3.canEditTime ? `
               <input type="hidden" id="param-time" value="${internalTime}" />
-              <input type="number" step="any" id="param-time-entry" class="input-field" value="" placeholder="${t('s3_param_placeholder')}" />
+              <input type="number" step="any" id="param-time-entry" class="input-field" value="${s3.targetParam === 'time' ? '' : internalTime}" placeholder="${t('s3_param_placeholder')}" />
             ` : `
               <input type="hidden" id="param-time" value="${prefilledTime}" />
               <input type="number" step="any" id="param-time-display" class="input-field" value="" readonly aria-label="${t('s3_time_locked')}" style="background:#f1f5f9; cursor:not-allowed;" />
-              <small class="text-muted">${isVi && s3.noteVi ? s3.noteVi : (s3.noteEn || t('s3_time_flawed_note'))}</small>
+              ${s3.noteEn ? `<small class="text-muted">${isVi && s3.noteVi ? s3.noteVi : s3.noteEn}</small>` : ''}
             `}
           </div>
         </div>
@@ -1399,17 +1400,19 @@ class TaskEngine {
     const syncOpenTrackButton = () => {
       const errorBox = document.getElementById('s3-error-box');
       if (errorBox) errorBox.classList.add('hidden');
+      const speedEntry = document.getElementById('param-speed-entry');
       const speed = resolveParameter(
-        document.getElementById('param-speed-entry'),
+        speedEntry,
         document.getElementById('param-speed'),
-        this.studentInputs.step3.speed,
-        s3.defaultSpeed ?? task.robotSpeed
+        speedEntry ? undefined : this.studentInputs.step3.speed,
+        speedEntry ? undefined : (s3.defaultSpeed ?? task.robotSpeed)
       );
+      const timeEntry = document.getElementById('param-time-entry');
       const time = resolveParameter(
-        document.getElementById('param-time-entry'),
+        timeEntry,
         document.getElementById('param-time'),
         this.studentInputs.step3.time,
-        s3.defaultTime ?? task.correctTime
+        timeEntry ? undefined : (s3.defaultTime ?? task.correctTime)
       );
       if (openTrackBtn) openTrackBtn.classList.toggle('hidden', !Number.isFinite(speed) || !Number.isFinite(time));
     };

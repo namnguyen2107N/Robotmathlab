@@ -17,6 +17,7 @@
     "user:reset-password": "node scripts/reset-password.mjs"
   },
   "dependencies": {
+    "docx": "^9.16.0",
     "dotenv": "^16.4.5",
     "postgres": "^3.4.5"
   },

@@ -35,9 +35,9 @@ window.Task3New = {
     promptVi: 'Xác định các dữ kiện và phép đổi đơn vị từ đề bài:',
     fields: [
       { key: 'distance_km', label: 'Distance (km)', unit: 'km', expected: 1.5 },
-      { key: 'distance_m', label: 'Convert to meters (1,5 km = ? m)', unit: 'm', expected: 1500 },
+      { key: 'distance_m', label: 'Convert to meters', unit: 'm', expected: 1500 },
       { key: 'time_min', label: 'Time in minutes', unit: 'min', expected: 5 },
-      { key: 'time_s', label: 'Convert to seconds (5 min = ? s)', unit: 's', expected: 300 }
+      { key: 'time_s', label: 'Convert to seconds', unit: 's', expected: 300 }
     ],
     targetQuestionEn: 'What is the target quantity you need to calculate for this mission?',
     targetQuestionVi: 'Đại lượng nào cần phải tính toán trong nhiệm vụ này?',
@@ -52,15 +52,13 @@ window.Task3New = {
   step2: {
     promptEn: 'Formulate the mathematical formula to find speed and calculate:',
     promptVi: 'Thiết lập công thức tính vận tốc và thực hiện phép tính:',
-    proposedNoteEn: '📋 Unit conversions: 1.5 km = 1500 m; 5 minutes = 300 s.',
-    proposedNoteVi: '📋 Phép đổi đơn vị: 1,5 km = 1500 m; 5 phút = 300 s.',
     formulaOptions: [
-      { id: 'f1', text: 'Speed = Distance ÷ Time  (v = s ÷ t = 1500 ÷ 300)', formula: 'v = s ÷ t', correct: true },
-      { id: 'f2', text: 'Speed = Distance × Time  (v = s × t = 1500 × 300)', formula: 'v = s × t', correct: false },
-      { id: 'f3', text: 'Speed = Time ÷ Distance  (v = t ÷ s = 300 ÷ 1500)', formula: 'v = t ÷ s', correct: false }
+      { id: 'f1', text: 'Speed = Distance ÷ Time', formula: 'v = s ÷ t', correct: true },
+      { id: 'f2', text: 'Speed = Distance × Time', formula: 'v = s × t', correct: false },
+      { id: 'f3', text: 'Speed = Time ÷ Distance', formula: 'v = t ÷ s', correct: false }
     ],
-    calcPromptEn: 'Calculate the required speed in m/s (1500 ÷ 300):',
-    calcPromptVi: 'Tính vận tốc cần thiết theo đơn vị m/s (1500 ÷ 300):',
+    calcPromptEn: 'Calculate the required speed in m/s:',
+    calcPromptVi: 'Tính vận tốc cần thiết theo đơn vị m/s:',
     expectedResult: 5,
     resultUnit: 'm/s',
     projectedParamsEn: 'Calculated Speed parameter to set on robot:',
@@ -86,7 +84,7 @@ window.Task3New = {
     discrepancyQuestionEn: 'Verify your calculated speed against the simulation outcome:',
     discrepancyQuestionVi: 'Kiểm chứng kết quả tính vận tốc với kết quả mô phỏng thực tế:',
     discrepancyOptions: [
-      { id: 'reached_1500', label: 'Exact match: 5 m/s × 300 s = 1500 m (1.5 km in 5 minutes)', correctForSuccess: true },
+      { id: 'reached_1500', label: 'The robot reached the destination exactly on time', correctForSuccess: true },
       { id: 'under_1500', label: 'Stopped short of 1500 m (Speed was too slow)', correctForShort: true },
       { id: 'over_1500', label: 'Traveled beyond 1500 m (Speed was too fast)', correctForFar: true }
     ],

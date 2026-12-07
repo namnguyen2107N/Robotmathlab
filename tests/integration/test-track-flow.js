@@ -255,6 +255,25 @@ loadScript('js/task-engine.js');
 console.log('Scripts loaded successfully.');
 
 // TEST SUITE
+function assertHintLanguage(task, unlockedLevels) {
+  const initialLang = window.I18N.currentLang;
+  for (const lang of ['en', 'vi']) {
+    window.I18N.setLang(lang);
+    window.MathHints.updateLanguage();
+    const content = document.getElementById('hints-level-list').innerHTML;
+    for (const hint of task.hints.slice(0, unlockedLevels)) {
+      if (!content.includes(hint[lang]) || content.includes(hint[lang === 'en' ? 'vi' : 'en'])) {
+        throw new Error(`${task.id}: Hint does not show only ${lang} content`);
+      }
+    }
+    if (content.includes('🇬🇧') || content.includes('🇻🇳')) {
+      throw new Error(`${task.id}: Hint still shows language flags`);
+    }
+  }
+  window.I18N.setLang(initialLang);
+  window.MathHints.updateLanguage();
+}
+
 function runTests() {
   const container = new MockElement('div', 'main-view');
   document.body.appendChild(container);
@@ -265,6 +284,17 @@ function runTests() {
   console.log('\n--- TEST 1: Task 1 (Reach The Goal: 42m, 7m/s) ---');
   const engine = new TaskEngine('main-view');
   engine.loadTask(window.Task1Reach, 'Student A');
+  const hintButton1 = document.getElementById('btn-open-hints');
+  if (!hintButton1 || typeof hintButton1.onclick !== 'function') throw new Error('Task 1 Hint button is not wired');
+  hintButton1.onclick();
+  if (!document.getElementById('math-hints-modal')?.classList.contains('active')) throw new Error('Task 1 Hint modal did not open');
+  if (document.getElementById('math-hints-modal').style.display !== 'flex') throw new Error('Task 1 Hint modal is still hidden');
+  document.getElementById('btn-unlock-hint-1').onclick();
+  if (!document.getElementById('hints-level-list').innerHTML.includes(window.Task1Reach.hints[0].en)) {
+    throw new Error('Task 1 Hint content is missing');
+  }
+  assertHintLanguage(window.Task1Reach, 1);
+  document.getElementById('btn-close-hints').onclick();
 
   // Verify initial layout: track sub-screen is hidden, config view is visible
   const configView = document.getElementById('workspace-config-view');
@@ -297,6 +327,13 @@ function runTests() {
   // Step 3: Verify button is "Mở Virtual Robot Track" and no direct run button in step 3
   const openTrackBtn = document.getElementById('btn-open-track');
   if (!openTrackBtn) throw new Error('Missing #btn-open-track in Step 3');
+  const speedEntry1 = document.getElementById('param-speed-entry');
+  if (!speedEntry1 || speedEntry1.value !== '' || !openTrackBtn.classList.contains('hidden')) {
+    throw new Error('Task 1 must require a blank speed input before opening the track');
+  }
+  speedEntry1.value = '7';
+  speedEntry1.oninput();
+  if (openTrackBtn.classList.contains('hidden')) throw new Error('Track should open after speed is entered');
   const oldRunBtn = document.getElementById('btn-run-robot');
   if (oldRunBtn) throw new Error('Direct #btn-run-robot should not exist in Step 3');
   console.log('✓ Step 3 has button:', openTrackBtn.innerText);
@@ -346,6 +383,8 @@ function runTests() {
   if (configView.classList.contains('hidden')) throw new Error('Config view should be visible after back click');
   const paramTimeInput = document.getElementById('param-time');
   if (!paramTimeInput || paramTimeInput.value != '6') throw new Error('Inputs should be preserved when returning (expected 6)');
+  const restoredSpeed = document.getElementById('param-speed-entry');
+  if (!restoredSpeed || restoredSpeed.value !== '7') throw new Error('Entered speed should be preserved when returning');
   console.log('✓ Returned to Step 3: inputs preserved (time = ' + paramTimeInput.value + ')');
 
   // Open track again and run robot
@@ -396,6 +435,18 @@ function runTests() {
   console.log('\n--- TEST 2: Task 2 (The Unexpected Journey: 1.2km = 1200m, 4m/s) ---');
   const engine2 = new TaskEngine('main-view');
   engine2.loadTask(window.Task2Fix, 'Student B');
+  const hintButton2 = document.getElementById('btn-open-hints');
+  if (!hintButton2 || typeof hintButton2.onclick !== 'function') throw new Error('Task 2 Hint button is not wired');
+  document.getElementById('math-hints-modal').style.display = 'none'; // App route cleanup leaves this inline style.
+  hintButton2.onclick();
+  if (!document.getElementById('math-hints-modal')?.classList.contains('active')) throw new Error('Task 2 Hint modal did not open');
+  if (document.getElementById('math-hints-modal').style.display !== 'flex') throw new Error('Task 2 Hint modal is still hidden');
+  document.getElementById('btn-unlock-hint-1').onclick();
+  if (!document.getElementById('hints-level-list').innerHTML.includes(window.Task2Fix.hints[0].en)) {
+    throw new Error('Task 2 Hint content is missing');
+  }
+  assertHintLanguage(window.Task2Fix, 1);
+  document.getElementById('btn-close-hints').onclick();
 
   // Step 1: distance_km = 1.2, distance_m = 1200, speed = 4, target = time_minutes
   document.getElementById('input-s1-distance_km').value = '1,2';
@@ -413,12 +464,26 @@ function runTests() {
   if (engine2.polya.currentStep !== 3) throw new Error('Expected Step 3 in Task 2');
   console.log('✓ Task 2 Step 2 completed (calc = 300s = 5 min)');
 
-  // In Step 3: verify initial standardized trial run is fixed at 240s (NOT overwritten by 300s calc)
-  const s3TimeInput = document.getElementById('param-time');
-  if (!s3TimeInput || s3TimeInput.value != '240') {
-    throw new Error(`Task 2 initial trial time must be 240s, got ${s3TimeInput ? s3TimeInput.value : 'null'}`);
+  // The trial time is given in the prompt, but the learner enters it.
+  const s3TimeEntry = document.getElementById('param-time-entry');
+  if (!s3TimeEntry || s3TimeEntry.value !== '') {
+    throw new Error('Task 2 running time should start as an empty editable input');
   }
-  console.log('✓ Task 2 Step 3 has initial trial run time = 240s (separated from 300s math)');
+  console.log('✓ Task 2 Step 3 has an empty Running Time input');
+  const speedEntry2 = document.getElementById('param-speed-entry');
+  if (!speedEntry2 || speedEntry2.value !== '' || !document.getElementById('btn-open-track').classList.contains('hidden')) {
+    throw new Error('Task 2 must require a blank speed input before opening the track');
+  }
+  speedEntry2.value = '4';
+  speedEntry2.oninput();
+  if (!document.getElementById('btn-open-track').classList.contains('hidden')) {
+    throw new Error('Task 2 track must remain closed until running time is entered');
+  }
+  s3TimeEntry.value = '240';
+  s3TimeEntry.oninput();
+  if (document.getElementById('btn-open-track').classList.contains('hidden')) {
+    throw new Error('Task 2 track should open after speed and running time are entered');
+  }
 
   // Open track and run trial: 4 m/s * 240 s = 960 m vs target 1200 m
   document.getElementById('btn-open-track').onclick();
@@ -470,6 +535,25 @@ function runTests() {
   console.log('\n--- TEST 3: Task 3 (The On-Time Challenge: 1.5km in 5min -> speed = 5m/s) ---');
   const engine3 = new TaskEngine('main-view');
   engine3.loadTask(window.Task3New, 'Student C');
+  const hintButton3 = document.getElementById('btn-open-hints');
+  if (!hintButton3 || typeof hintButton3.onclick !== 'function') throw new Error('Task 3 Hint button is not wired');
+  document.getElementById('math-hints-modal').style.display = 'none';
+  hintButton3.onclick();
+  if (!document.getElementById('math-hints-modal')?.classList.contains('active')) throw new Error('Task 3 Hint modal did not open');
+  if (document.getElementById('math-hints-modal').style.display !== 'flex') throw new Error('Task 3 Hint modal is still hidden');
+  if (window.MathHints.taskId !== window.Task3New.id || window.MathHints.unlockedLevel !== 0) {
+    throw new Error('Task 3 Hint modal did not reset to its own hints');
+  }
+  for (let level = 1; level <= 3; level++) {
+    const unlock = document.getElementById(`btn-unlock-hint-${level}`);
+    if (!unlock || typeof unlock.onclick !== 'function') throw new Error(`Task 3 Hint level ${level} cannot be unlocked`);
+    unlock.onclick();
+    if (!document.getElementById('hints-level-list').innerHTML.includes(window.Task3New.hints[level - 1].en)) {
+      throw new Error(`Task 3 Hint level ${level} content is missing`);
+    }
+  }
+  assertHintLanguage(window.Task3New, 3);
+  document.getElementById('btn-close-hints').onclick();
 
   // Step 1: 1.5km = 1500m, 5min = 300s, target is SPEED
   document.getElementById('input-s1-distance_km').value = '1,5';
@@ -488,16 +572,18 @@ function runTests() {
   if (engine3.polya.currentStep !== 3) throw new Error('Expected Step 3 in Task 3');
   console.log('✓ Task 3 Step 2 completed: v = s ÷ t = 5 m/s');
 
-  // Step 3: verify Speed is editable/prefilled with 5, Time is locked at 300s
-  const s3SpeedInput = document.getElementById('param-speed');
+  // Step 3: speed must be entered by the learner; time remains fixed at 300s.
+  const s3SpeedInput = document.getElementById('param-speed-entry');
   const s3TimeInput3 = document.getElementById('param-time');
-  if (!s3SpeedInput || s3SpeedInput.value != '5') {
-    throw new Error(`Expected Step 3 speed = 5, got ${s3SpeedInput ? s3SpeedInput.value : 'null'}`);
+  if (!s3SpeedInput || s3SpeedInput.value !== '' || !document.getElementById('btn-open-track').classList.contains('hidden')) {
+    throw new Error('Task 3 must require a blank speed input before opening the track');
   }
   if (!s3TimeInput3 || s3TimeInput3.value != '300') {
     throw new Error(`Expected Step 3 time = 300, got ${s3TimeInput3 ? s3TimeInput3.value : 'null'}`);
   }
-  console.log('✓ Task 3 Step 3 has speed = 5 m/s and locked time = 300 s');
+  s3SpeedInput.value = '5';
+  s3SpeedInput.oninput();
+  console.log('✓ Task 3 Step 3 accepts student-entered speed and keeps time = 300 s');
 
   // Open track and run
   document.getElementById('btn-open-track').onclick();

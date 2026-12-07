@@ -55,8 +55,7 @@
       settings_done_btn: 'Done',
 
       // Welcome Hero & Robot Signboard
-      hero_eyebrow: 'MOTION MATH · VIRTUAL ROBOT',
-      hero_title: 'Robot Math Lab',
+      hero_title: 'Robot Mission Center',
       hero_subtitle: 'Virtual Robotics Math Learning Environment for Elementary Students.',
       signboard_badge: 'CONTROL PANEL',
       signboard_title: 'Choose language',
@@ -70,12 +69,10 @@
       robot_easter_egg: 'Yay! Let\'s learn Math and code robots together! 🚀',
       scroll_down_hint: 'Click Start to enter missions!',
       btn_enter_missions: 'Start a mission ➔',
-      hub_greeting: "Hi! Pick a mission and let's solve it together.",
       btn_back_to_start: '⚙️ Welcome & Language Screen',
 
       // Tasks Hub
       hub_section_title: 'Choose Your Mission',
-      hub_section_desc: 'Three short missions about speed, time, and distance.',
 
       // Task 1 Card
       task1_badge: '🎯 Task 1',
@@ -156,7 +153,6 @@
       s3_time_label: 'Running Time:',
       s3_time_locked: '🔒 Fixed by problem',
       s3_param_placeholder: 'Enter a value',
-      s3_time_flawed_note: 'Proposed plan time for testing',
       s3_btn_back: '← Back',
       s3_btn_run: '🚀 Run Robot',
       s3_btn_running: '⏳ Robot Running...',
@@ -222,7 +218,7 @@
 
     vi: {
       // App Header
-      brand_sub: 'BÉ VUI HỌC TOÁN & ROBOTICS',
+      brand_sub: 'Bé vui học toán',
       student_tag_title: 'Học sinh đang tham gia',
       student_default_name: 'Bé Yêu Toán',
       sound_btn: 'Âm thanh',
@@ -247,8 +243,7 @@
       settings_done_btn: 'Xong, tiếp tục học',
 
       // Welcome Hero & Robot Signboard
-      hero_eyebrow: 'TOÁN CHUYỂN ĐỘNG · ROBOT ẢO',
-      hero_title: 'Robot Math Lab',
+      hero_title: 'Trạm nhiệm vụ rô-bốt',
       hero_subtitle: `Môi trường học tập Toán - Tiếng Anh qua mô phỏng Robotics dành cho học sinh tiểu học.`,
       signboard_badge: 'BẢNG ĐIỀU KHIỂN',
       signboard_title: 'Chọn ngôn ngữ',
@@ -262,12 +257,10 @@
       robot_easter_egg: 'Tuyệt vời! Chúng mình cùng học Toán và lập trình robot nào! 🚀',
       scroll_down_hint: 'Bấm Bắt đầu để vào làm nhiệm vụ!',
       btn_enter_missions: 'Vào làm nhiệm vụ ➔',
-      hub_greeting: 'Chào bạn! Hãy chọn một nhiệm vụ và cùng giải nhé.',
       btn_back_to_start: '⚙️ Màn hình chào & cài đặt',
 
       // Tasks Hub
       hub_section_title: 'Chọn nhiệm vụ',
-      hub_section_desc: 'Ba nhiệm vụ ngắn về vận tốc, thời gian và quãng đường.',
 
       // Task 1 Card
       task1_badge: '🎯 Nhiệm vụ 1',
@@ -348,7 +341,6 @@
       s3_time_label: 'Thời gian chạy:',
       s3_time_locked: '🔒 Cố định theo bài toán',
       s3_param_placeholder: 'Nhập giá trị',
-      s3_time_flawed_note: 'Thời gian theo phương án đề xuất',
       s3_btn_back: '← Quay lại',
       s3_btn_run: '🚀 Chạy Robot',
       s3_btn_running: '⏳ Robot đang chạy...',

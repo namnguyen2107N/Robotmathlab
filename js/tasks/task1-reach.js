@@ -13,8 +13,8 @@ window.Task1Reach = {
   taglineVi: 'Hiểu vấn đề, lập kế hoạch và thực hiện',
 
   // Problem description with bracketed vocab terms
-  descriptionEn: 'A robot moves at a constant [speed]* of 7 [meter]* per second (7 m/s). It needs to travel a [distance]* of 42 [meter]*. How many seconds does the [robot]* need to [reach]* the [destination]*?',
-  descriptionVi: 'Một rô-bốt di chuyển với vận tốc không đổi 7 m/s. Rô-bốt cần đi quãng đường 42 m. Hỏi rô-bốt cần bao nhiêu giây để đến đích?',
+  descriptionEn: 'A robot needs to travel 42 meters at a constant speed of 7 meters per second. How many seconds does the robot need to reach the destination?',
+  descriptionVi: 'Một rô-bốt cần di chuyển quãng đường 42 mét với vận tốc không đổi 7 mét/giây. Hỏi rô-bốt cần bao nhiêu giây để đến đích?',
 
   // Problem parameters
   trackLength: 50, // 50m track on canvas so 42m marker is clearly visible
@@ -48,9 +48,9 @@ window.Task1Reach = {
     promptEn: 'Choose the correct formula and calculate the required time:',
     promptVi: 'Chọn công thức đúng và tính thời gian cần thiết:',
     formulaOptions: [
-      { id: 'f1', text: 'Time = Distance ÷ Speed  (t = s ÷ v = 42 ÷ 7)', formula: 't = s ÷ v', correct: true },
-      { id: 'f2', text: 'Time = Distance × Speed  (t = s × v = 42 × 7)', formula: 't = s × v', correct: false },
-      { id: 'f3', text: 'Time = Speed ÷ Distance  (t = v ÷ s = 7 ÷ 42)', formula: 't = v ÷ s', correct: false }
+      { id: 'f1', text: 'Time = Distance ÷ Speed', formula: 't = s ÷ v', correct: true },
+      { id: 'f2', text: 'Time = Distance × Speed', formula: 't = s × v', correct: false },
+      { id: 'f3', text: 'Time = Speed ÷ Distance', formula: 't = v ÷ s', correct: false }
     ],
     calcPromptEn: 'Enter your calculation result for time (in seconds):',
     calcPromptVi: 'Nhập kết quả tính thời gian của bạn (đơn vị: giây):',
@@ -62,10 +62,8 @@ window.Task1Reach = {
 
   // Step 3: Execute
   step3: {
-    promptEn: 'Check the calculated running time, confirm the given speed, and open the Virtual Robot Track:',
-    promptVi: 'Kiểm tra thời gian đã tính, xác nhận vận tốc đề bài và mở Virtual Robot Track:',
     defaultSpeed: 7,
-    canEditSpeed: false, // In task 1, speed is fixed by problem (7 m/s)
+    canEditSpeed: true,
     canEditTime: true,
     targetParam: 'time'
   },

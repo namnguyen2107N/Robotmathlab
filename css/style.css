@@ -197,6 +197,40 @@ body.kid-theme {
   flex-wrap: nowrap;
 }
 
+.btn-header-journal,
+.btn-header-ranking {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.4rem;
+  padding: 0.35rem 0.85rem;
+  border: 2.5px solid var(--border-thick);
+  border-radius: var(--radius-full);
+  background: #eef2ff;
+  color: #3730a3;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--border-thick);
+}
+
+.btn-header-journal:hover,
+.btn-header-ranking:hover {
+  background: #c7d2fe;
+}
+
+body.view-hub #header-student-tag {
+  display: none !important;
+}
+
+body.view-hub #btn-header-journal {
+  display: inline-flex !important;
+  align-items: center;
+}
+
 /* Thin vertical divider between groups */
 .header-tools-divider {
   display: block;
@@ -443,23 +477,103 @@ body.view-start-screen #main-view {
 }
 
 .hub-hero {
+  position: relative;
+  overflow: hidden;
   background:
-    radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.55), transparent 55%),
-    #4338ca;
+    radial-gradient(circle at 82% 16%, rgba(89, 119, 240, 0.52), transparent 24%),
+    radial-gradient(circle at 13% 86%, rgba(69, 193, 228, 0.23), transparent 33%),
+    linear-gradient(125deg, #090d2b, #17245b 58%, #241b62);
   color: white;
   border-radius: var(--radius-xl);
-  padding: 2.2rem 2.8rem;
+  padding: 1.7rem 2rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.8rem;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 14px 30px rgba(67, 56, 202, 0.20);
+  flex-direction: column;
+  gap: 0.65rem;
+  box-shadow: 0 14px 30px rgba(20, 25, 75, 0.25);
   border: 3px solid rgba(255, 255, 255, 0.32);
 }
 
+.hub-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(189, 225, 255, 0.85) 1.5px, transparent 2.3px),
+    radial-gradient(circle, rgba(255, 234, 162, 0.75) 1px, transparent 1.8px);
+  background-size: 86px 72px, 147px 111px, 203px 137px;
+  background-position: 13px 17px, 58px 43px, 101px 9px;
+  opacity: 0.75;
+}
+
+.hub-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hub-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .hub-hero-content {
-  flex: 1 1 550px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hub-journey {
+  position: relative;
+  width: 100%;
+  min-height: 7rem;
+  perspective: 30rem;
+}
+
+.hub-journey-robot,
+.hub-journey-finish {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  font-size: clamp(2.2rem, 3.2vw, 3rem);
+  line-height: 1;
+  filter: drop-shadow(0 5px 2px rgba(15, 23, 42, 0.5));
+  transform: translateY(-65%);
+}
+
+.hub-journey-robot {
+  left: 1rem;
+  animation: hub-robot-patrol 20s ease-in-out infinite;
+}
+
+.hub-journey-finish {
+  right: 1rem;
+}
+
+@keyframes hub-robot-patrol {
+  from { left: 1rem; }
+  to { left: calc(100% - 6.5rem); }
+}
+
+.hub-road {
+  position: absolute;
+  inset: 1.1rem 0.2rem;
+  border: 4px solid #e0e7ff;
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #475569, #26334d 70%, #1e293b);
+  box-shadow: 0 0.7rem 0 #17233d, 0 1.1rem 1rem rgba(15, 23, 42, 0.45);
+  transform: rotateX(45deg);
+  transform-origin: center bottom;
+}
+
+.hub-road-center {
+  position: absolute;
+  top: calc(50% - 0.14rem);
+  left: 8%;
+  right: 8%;
+  height: 0.28rem;
+  background: repeating-linear-gradient(90deg, #facc15 0 1.6rem, transparent 1.6rem 2.8rem);
 }
 
 .hub-eyebrow {
@@ -475,11 +589,14 @@ body.view-start-screen #main-view {
 }
 
 .hub-title {
-  font-size: 2.8rem;
+  font-family: 'Lexend', 'Be Vietnam Pro', system-ui, sans-serif;
+  font-size: clamp(2rem, 3.4vw, 3.1rem);
   font-weight: 800;
-  line-height: 1.15;
-  margin-bottom: 0.8rem;
-  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  color: #bff3ff;
+  margin-bottom: 0;
+  text-shadow: 0 2px 0 #164575, 0 0 20px rgba(103, 232, 249, 0.42);
 }
 
 .hub-subtitle {
@@ -496,6 +613,13 @@ body.view-start-screen #main-view {
   gap: 1rem;
 }
 
+.hub-quick-links {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .hub-student-badge-wrap {
   display: flex;
   align-items: center;
@@ -506,7 +630,16 @@ body.view-start-screen #main-view {
   border: 2px solid rgba(255, 255, 255, 0.32);
   color: white;
   cursor: pointer;
+  font: inherit;
+  text-align: left;
   transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.hub-student-badge-wrap:focus-visible,
+.btn-header-journal:focus-visible,
+.btn-header-ranking:focus-visible {
+  outline: 3px solid #facc15;
+  outline-offset: 3px;
 }
 
 .hub-student-badge-wrap:hover {
@@ -518,7 +651,15 @@ body.view-start-screen #main-view {
 
 .badge-avatar { font-size: 2.2rem; }
 .badge-role { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; opacity: 0.9; }
-.badge-name { font-size: 1.4rem; font-weight: 800; }
+.badge-name {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.badge-name-text { min-width: 0; overflow-wrap: anywhere; }
+.badge-edit { flex: 0 0 auto; }
 
 .btn-return-start {
   display: inline-flex;
@@ -3291,15 +3432,31 @@ canvas#robot-canvas {
 }
 
 /* Hints Modal */
+.math-hints-card {
+  max-height: min(88vh, calc(100dvh - 1rem));
+  min-height: 0;
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.math-hints-card .modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
 .hints-container {
   padding: 1.8rem 2.2rem;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
 .hint-tier-card {
+  flex: 0 0 auto;
   border: 4px solid var(--border-thick);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -6269,19 +6426,8 @@ body.view-start-screen #main-view {
 
 
 
-/* Global keyboard focus + reduced-motion baseline. */
+/* Global keyboard focus baseline. */
 :where(button, a, [role="button"], input, select, textarea):focus-visible {
   outline: 3px solid #4f46e5;
   outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
 }

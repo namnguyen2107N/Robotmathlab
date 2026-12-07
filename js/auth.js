@@ -79,18 +79,16 @@
       schoolLabel: 'Trường',
       classLabel: 'Lớp',
       consent: 'Em đồng ý để hệ thống lưu tiến độ và dữ liệu học tập trên nền tảng Firebase.',
-      loginBtn: 'Vào phòng học',
+      loginBtn: 'Đăng nhập',
       registerBtn: 'Tạo tài khoản và vào học',
       noAccountYet: 'Chưa có tài khoản?',
       switchToRegister: 'Tạo tài khoản ngay',
       alreadyHaveAccount: 'Đã có tài khoản?',
       switchToLogin: 'Đăng nhập ngay',
       guestBtn: '🚀 Trải nghiệm ngay (Chế độ Khách)',
-      guestNote: 'Thử nghiệm nhanh dành cho học sinh mà không cần tạo tài khoản',
       orDivider: 'hoặc',
       orSocial: 'hoặc đăng nhập nhanh bằng Google',
       forgot: 'Quên mật khẩu? Hãy nhờ thầy cô hoặc phụ huynh hỗ trợ đặt lại.',
-      privacy: 'Dữ liệu học tập được lưu trữ an toàn trên Google Firebase Cloud Database.',
       logout: 'Đăng xuất',
       retry: 'Thử lại',
       maintenance: 'Hệ thống đang bảo trì hoặc chưa kết nối được máy chủ. Vui lòng thử lại.',
@@ -151,18 +149,16 @@
       schoolLabel: 'School',
       classLabel: 'Class',
       consent: 'I agree to have my learning progress safely recorded on Firebase Cloud.',
-      loginBtn: 'Enter the lab',
+      loginBtn: 'Sign in',
       registerBtn: 'Create account and start',
       noAccountYet: "Don't have an account?",
       switchToRegister: 'Create one now',
       alreadyHaveAccount: 'Already have an account?',
       switchToLogin: 'Sign in now',
       guestBtn: '🚀 Quick Explore (Guest Mode)',
-      guestNote: 'Try the lab immediately without creating an account',
       orDivider: 'or',
       orSocial: 'or continue with Google',
       forgot: 'Forgot your password? Ask your teacher or parent to help reset it.',
-      privacy: 'Your learning process is protected on Google Firebase Cloud Database.',
       logout: 'Sign out',
       retry: 'Retry',
       maintenance: 'The system is under maintenance. Please try again.',
@@ -509,8 +505,6 @@
           </div>
         </form>
 
-        <p class="rml-auth-privacy">${escapeHtml(t.privacy)}</p>
-
         <!-- Hidden elements to preserve backward-compatibility with test harnesses -->
         <div style="display:none;" aria-hidden="true">
           <button id="btn-splash-start" type="button">START</button>
@@ -526,7 +520,6 @@
           <span class="guest-btn-text">${escapeHtml(t.guestBtn)}</span>
           <span class="guest-btn-arrow">➔</span>
         </button>
-        <p class="guest-note">${escapeHtml(t.guestNote)}</p>
       </div>
       `}
     `;

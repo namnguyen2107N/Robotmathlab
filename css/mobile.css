@@ -81,6 +81,33 @@
     min-width: 0;
   }
 
+  .hub-hero {
+    padding: 1.3rem;
+    gap: 1rem;
+  }
+
+  .hub-hero-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hub-hero-content,
+  .hub-actions-card {
+    width: 100%;
+  }
+
+  .hub-actions-card {
+    align-items: stretch;
+  }
+
+  .hub-quick-links {
+    justify-content: flex-start;
+  }
+
+  .hub-student-badge-wrap .badge-name {
+    font-size: 1.15rem;
+  }
+
   .workspace-main-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -159,6 +186,14 @@
 }
 
 @media (max-width: 480px) {
+  #math-hints-modal {
+    padding: 0.5rem;
+  }
+
+  .math-hints-card {
+    max-height: calc(100dvh - 1rem);
+  }
+
   .header-tools--compact {
     justify-content: flex-start;
   }
@@ -211,7 +246,7 @@
     min-height: 100%;
     flex: 0 0 auto;
     justify-content: flex-start;
-    padding: 4.5rem 0.65rem 1.25rem;
+    padding: 1.25rem 0.65rem 1.25rem;
   }
 
   .splash-top-bar {

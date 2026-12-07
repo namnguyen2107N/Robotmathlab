@@ -14,16 +14,30 @@ class MathHints {
     this.taskId = null;
     this.taskTitle = '';
     this.activeStep = 1;
+    window.addEventListener('languageChanged', () => this.updateLanguage());
+  }
+
+  updateLanguage() {
+    const modal = document.getElementById('math-hints-modal');
+    if (!modal) return;
+    const t = (key) => window.I18N ? window.I18N.t(key) : key;
+    modal.querySelector('.modal-title').innerText = t('hints_title');
+    modal.querySelector('.modal-subtitle').innerText = t('hints_subtitle');
+    modal.querySelector('.hints-intro-note').innerText = t('hints_intro');
+    this.renderHintCards();
   }
 
   /**
    * Configure hints for the current active task and step
    */
   setTaskHints(taskId, taskTitle, hintsData = []) {
+    this.closeModal();
     this.taskId = taskId;
     this.taskTitle = taskTitle;
     this.currentHints = hintsData;
     this.unlockedLevel = 0;
+    const list = document.getElementById('hints-level-list');
+    if (list) list.scrollTop = 0;
     this.updateHintBadge();
   }
 
@@ -87,13 +101,20 @@ class MathHints {
       modal.querySelector('.hints-intro-note').innerText = t('hints_intro');
     }
 
+    // Route changes can leave an inline display:none on a reused modal.
+    modal.style.display = 'flex';
     modal.classList.add('active');
     this.renderHintCards();
+    const list = document.getElementById('hints-level-list');
+    if (list) list.scrollTop = 0;
   }
 
   closeModal() {
     const modal = document.getElementById('math-hints-modal');
-    if (modal) modal.classList.remove('active');
+    if (modal) {
+      modal.classList.remove('active');
+      modal.style.display = 'none';
+    }
   }
 
   unlockLevel(level) {
@@ -120,7 +141,8 @@ class MathHints {
     if (!container) return;
 
     if (!this.currentHints || this.currentHints.length === 0) {
-      container.innerHTML = `<div class="hints-empty">Không có gợi ý riêng cho bài tập này. Bạn hoàn toàn có thể tự giải được! 🚀</div>`;
+      const isVi = window.I18N ? window.I18N.isVietnamese() : false;
+      container.innerHTML = `<div class="hints-empty">${isVi ? 'Không có gợi ý riêng cho bài tập này. Bạn hoàn toàn có thể tự giải được!' : 'There are no hints for this task. You can solve it on your own!'} 🚀</div>`;
       return;
     }
 
@@ -164,19 +186,21 @@ class MathHints {
             ${isUnlocked 
               ? `<span class="badge-unlocked">✓ ${isVi ? 'Đã mở' : 'Unlocked'}</span>` 
               : canUnlock 
-                ? `<button type="button" class="btn-unlock-hint" onclick="window.MathHints.unlockLevel(${tier.level})">${isVi ? `Mở gợi ý mức ${tier.level} 🔓` : `Unlock Level ${tier.level} 🔓`}</button>` 
+                ? `<button type="button" class="btn-unlock-hint" id="btn-unlock-hint-${tier.level}">${isVi ? `Mở gợi ý mức ${tier.level} 🔓` : `Unlock Level ${tier.level} 🔓`}</button>`
                 : `<span class="badge-locked">🔒 ${isVi ? 'Cần mở mức trước' : 'Unlock previous level first'}</span>`
             }
           </div>
           ${isUnlocked && hint ? `
             <div class="hint-tier-content animate-slide-down">
-              <div class="hint-text-en">🇬🇧 ${hint.en}</div>
-              <div class="hint-text-vi">🇻🇳 ${hint.vi}</div>
+              <div class="hint-text" lang="${isVi ? 'vi' : 'en'}">${isVi ? hint.vi : hint.en}</div>
             </div>
           ` : ''}
         </div>
       `;
     }).join('');
+    const nextLevel = this.unlockedLevel + 1;
+    const unlockButton = document.getElementById(`btn-unlock-hint-${nextLevel}`);
+    if (unlockButton) unlockButton.onclick = () => this.unlockLevel(nextLevel);
   }
 }
 

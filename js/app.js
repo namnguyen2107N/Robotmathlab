@@ -147,6 +147,10 @@ class AppController {
   }
 
   initHeaderTools() {
+    document.getElementById('btn-header-journal')?.addEventListener('click', () => {
+      window.LogEngine?.openJournal();
+    });
+
     const soundBtn = document.getElementById('btn-toggle-sound');
     if (soundBtn) {
       soundBtn.onclick = () => {
@@ -261,7 +265,12 @@ class AppController {
     if (rankingBtn) {
       rankingBtn.title = isVi ? 'Bảng xếp hạng' : 'Leaderboard';
       rankingBtn.setAttribute('aria-label', rankingBtn.title);
+      const rankingText = document.getElementById('header-ranking-text');
+      if (rankingText) rankingText.innerText = rankingBtn.title;
     }
+
+    const journalBtn = document.getElementById('btn-header-journal');
+    if (journalBtn) journalBtn.innerText = window.I18N.t('btn_journal');
 
     const teacherBtn = document.getElementById('btn-header-teacher');
     if (teacherBtn) {
@@ -276,6 +285,7 @@ class AppController {
 
   handleRoute() {
     const hash = window.location.hash || '#start';
+    document.body.classList.toggle('view-hub', hash === '#hub');
 
     // 1. Dọn dẹp mô phỏng đang chạy nếu rời khỏi màn hình task
     if (!hash.startsWith('#task/') && this.taskEngine?.sim) {
@@ -372,8 +382,8 @@ class AppController {
     localStorage.setItem('rml_student_name', this.currentStudent);
     const badge = document.getElementById('header-student-name');
     if (badge) badge.innerText = this.currentStudent;
-    const hubBadge = document.querySelector('.hub-student-badge-wrap .badge-name');
-    if (hubBadge) hubBadge.innerText = `${this.currentStudent} ✏️`;
+    const hubBadge = document.querySelector('.hub-student-badge-wrap .badge-name-text');
+    if (hubBadge) hubBadge.innerText = this.currentStudent;
     const splashInput = document.getElementById('splash-student-name');
     if (splashInput) splashInput.value = this.currentStudent;
     const settingsInput = document.getElementById('settings-input-name');
@@ -866,6 +876,7 @@ class AppController {
 
   showSplashScreen() {
     document.body.classList.add('view-start-screen');
+    document.body.classList.remove('view-hub');
     if (!this.splashScreen) {
       this.splashScreen = document.getElementById('splash-screen');
     }
@@ -956,6 +967,7 @@ class AppController {
 
   renderTaskHub() {
     this.hideSplashScreen();
+    document.body.classList.add('view-hub');
     document.querySelectorAll('.modal-backdrop').forEach(m => {
       m.classList.remove('active');
       m.style.display = 'none';
@@ -1009,48 +1021,36 @@ class AppController {
         
         <!-- Mission Hub Hero Briefing Banner -->
         <div class="hub-hero">
-          <div class="hub-hero-content">
-            <span class="hub-eyebrow">${t('hero_eyebrow')}</span>
-            <h1 class="hub-title">${t('hero_title')}</h1>
-            <p class="hub-subtitle">
-              ${t('hub_greeting')}
-            </p>
-          </div>
-          
-          <div class="hub-actions-card">
-            <div class="hub-student-badge-wrap" onclick="window.App && window.App.openSettingsModal()" style="cursor: pointer;" title="${t('settings_btn_title') || 'Cài đặt'}">
-              <span class="badge-avatar">${isTeacher ? '👨‍🏫' : '🧑‍🎓'}</span>
-              <div>
-                <div class="badge-role">${isTeacher ? (isVi ? 'Thầy Cô Giáo' : 'Teacher') : t('student_tag_title')}</div>
-                <div class="badge-name">${this.escapeHtml(account?.display_name || this.currentStudent)} ✏️</div>
-              </div>
+          <div class="hub-hero-top">
+            <div class="hub-hero-content">
+              <h1 class="hub-title">${t('hero_title')}</h1>
             </div>
-            
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
-              <a href="#ranking" class="journal-hub-button" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                🏆 ${isVi ? 'Bảng Xếp Hạng' : 'Leaderboard'}
-              </a>
-
-              ${isTeacher ? `
-                <a href="#teacher" class="journal-hub-button" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #3730a3; color: #ffffff; border-color: #312e81;">
-                  👨‍🏫 ${isVi ? 'Dashboard Giáo Viên' : 'Teacher Dashboard'}
-                </a>
-              ` : ''}
-
-              <button type="button" class="journal-hub-button" id="btn-open-learning-journal">
-                ${t('btn_journal')}
+            <div class="hub-actions-card">
+              <button type="button" class="hub-student-badge-wrap" id="btn-hub-student-profile" title="${t('settings_btn_title') || 'Cài đặt'}">
+                <span class="badge-avatar">${isTeacher ? '👨‍🏫' : '🧑‍🎓'}</span>
+                <div>
+                  <div class="badge-role">${isTeacher ? (isVi ? 'Thầy Cô Giáo' : 'Teacher') : t('student_tag_title')}</div>
+                  <div class="badge-name"><span class="badge-name-text">${this.escapeHtml(account?.display_name || this.currentStudent)}</span><span class="badge-edit" aria-hidden="true">✏️</span></div>
+                </div>
               </button>
+              ${isTeacher ? `
+                <div class="hub-quick-links">
+                  <a href="#teacher" class="journal-hub-button" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #3730a3; color: #ffffff; border-color: #312e81;">
+                    👨‍🏫 ${isVi ? 'Dashboard Giáo Viên' : 'Teacher Dashboard'}
+                  </a>
+                </div>
+              ` : ''}
             </div>
+          </div>
+          <div class="hub-journey" aria-hidden="true">
+            <span class="hub-road"><span class="hub-road-center"></span></span>
+            <span class="hub-journey-robot">🤖</span>
+            <span class="hub-journey-finish">🏁</span>
           </div>
         </div>
 
         <!-- Task Selection Grid -->
         <section class="tasks-section" id="tasks-section">
-          <div class="section-title-wrap">
-            <h2 class="section-title">${t('hub_section_title')}</h2>
-            <p class="section-desc">${t('hub_section_desc')}</p>
-          </div>
-
           <div class="tasks-grid">
             
             <!-- Task 1 Card: Hành trình đến đích / Reach the Goal -->
@@ -1101,9 +1101,7 @@ class AppController {
       </div>
     `;
 
-    document.getElementById('btn-open-learning-journal')?.addEventListener('click', () => {
-      window.LogEngine?.openJournal();
-    });
+    document.getElementById('btn-hub-student-profile')?.addEventListener('click', () => this.openSettingsModal());
 
     // Synchronize Sparky floating companion bubble
     const sparkyBubble = document.getElementById('sparky-bubble');
@@ -1141,6 +1139,7 @@ class AppController {
   launchTask(taskId) {
     this.hideSplashScreen();
     document.body.classList.remove('view-start-screen');
+    document.body.classList.remove('view-hub');
 
     // Dismiss any active modals
     document.querySelectorAll('.modal-backdrop').forEach(m => {
