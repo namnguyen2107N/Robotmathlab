@@ -196,6 +196,29 @@
     }
   });
 
+  function syncHeaderAuthText() {
+    const isVi = getCurrentLang() === 'vi';
+    const btnHeaderLogout = document.getElementById('btn-header-logout');
+    if (btnHeaderLogout) {
+      btnHeaderLogout.title = isVi ? 'Đăng xuất' : 'Sign Out';
+      btnHeaderLogout.setAttribute('aria-label', btnHeaderLogout.title);
+      const logoutText = btnHeaderLogout.querySelector('.auth-btn-text');
+      if (logoutText) logoutText.textContent = isVi ? 'Đăng xuất' : 'Sign Out';
+    }
+    const btnHeaderLogin = document.getElementById('btn-header-login');
+    if (btnHeaderLogin) {
+      btnHeaderLogin.title = isVi ? 'Đăng nhập' : 'Sign In';
+      btnHeaderLogin.setAttribute('aria-label', btnHeaderLogin.title);
+      const loginText = btnHeaderLogin.querySelector('.auth-btn-text');
+      if (loginText) loginText.textContent = isVi ? 'Đăng nhập' : 'Sign In';
+    }
+    const btnSplashLogout = document.getElementById('btn-splash-logout');
+    if (btnSplashLogout) {
+      btnSplashLogout.title = isVi ? 'Đăng xuất' : 'Sign Out';
+      btnSplashLogout.setAttribute('aria-label', btnSplashLogout.title);
+    }
+  }
+
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
       '&': '&amp;',
@@ -564,6 +587,7 @@
     selectRole(state.selectedRole || 'student', container);
 
     // Đồng bộ nút Header và Splash Tools khi ở trạng thái Chưa Đăng Nhập
+    syncHeaderAuthText();
     const btnHeaderLogout = document.getElementById('btn-header-logout');
     if (btnHeaderLogout) btnHeaderLogout.style.display = 'none';
     const btnHeaderLogin = document.getElementById('btn-header-login');
@@ -939,6 +963,7 @@
     }
 
     // Cập nhật trạng thái nút đăng nhập / đăng xuất trên header
+    syncHeaderAuthText();
     const btnHeaderLogout = document.getElementById('btn-header-logout');
     if (btnHeaderLogout) btnHeaderLogout.style.display = 'inline-flex';
     const btnHeaderLogin = document.getElementById('btn-header-login');
@@ -1036,9 +1061,9 @@
     const isTeacher = account.role === 'teacher';
     const roleIcon = isTeacher ? '👨‍🏫' : '👧';
     const roleName = isTeacher ? t.roleTeacher : t.roleStudent;
-    const displayName = escapeHtml(account.display_name || 'Bé Yêu Toán');
+    const displayName = escapeHtml(account.display_name || (lang === 'vi' ? 'Bé Yêu Toán' : 'Math Explorer'));
     const school = escapeHtml(account.schoolName || account.school_name || 'Robot Math Lab');
-    const className = escapeHtml(account.className || account.class_name || (isTeacher ? 'Khối phụ trách' : 'Lớp học'));
+    const className = escapeHtml(account.className || account.class_name || (isTeacher ? (lang === 'vi' ? 'Khối phụ trách' : 'Assigned Class') : (lang === 'vi' ? 'Lớp học' : 'Class')));
     const classroomId = account.classroomId ? escapeHtml(account.classroomId) : '';
     const isOnline = window.FirebaseService?.isOnline;
     // Yêu cầu: Ẩn ⚡ Chế độ Cục bộ (Local Demo)
@@ -1193,9 +1218,12 @@
 
     const meta = panel.querySelector('#rml-account-meta');
     if (meta && state.account) {
+      const isVi = getCurrentLang() === 'vi';
       const modeIndicator = window.FirebaseService?.isOnline ? ' · 🔥 Cloud' : '';
-      const roleStr = state.account.role === 'teacher' ? '👨‍🏫 Giáo Viên' : '👧 Học Sinh';
-      const classStr = state.account.classroomId ? ` · Lớp: ${state.account.classroomId}` : '';
+      const roleStr = state.account.role === 'teacher'
+        ? (isVi ? '👨‍🏫 Giáo Viên' : '👨‍🏫 Teacher')
+        : (isVi ? '👧 Học Sinh' : '👧 Student');
+      const classStr = state.account.classroomId ? ` · ${isVi ? 'Lớp' : 'Class'}: ${state.account.classroomId}` : '';
       meta.textContent = `${roleStr} · ${state.account.display_name}${classStr}${modeIndicator}`;
     }
 
@@ -1248,6 +1276,7 @@
     }
 
     // Cập nhật trạng thái nút trên header
+    syncHeaderAuthText();
     const btnHeaderLogout = document.getElementById('btn-header-logout');
     if (btnHeaderLogout) btnHeaderLogout.style.display = 'none';
     const btnHeaderLogin = document.getElementById('btn-header-login');
@@ -1332,6 +1361,7 @@
   }
 
   window.addEventListener('languageChanged', () => {
+    syncHeaderAuthText();
     if (state.authenticated && state.account) {
       installAccountUI();
       renderAuthenticatedStart(state.account);

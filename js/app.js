@@ -230,6 +230,45 @@ class AppController {
     const studentTag = document.getElementById('header-student-tag');
     if (studentTag) studentTag.title = isVi ? 'Hồ sơ học sinh & Cài đặt' : 'Student Profile & Settings';
 
+    const btnHeaderLogout = document.getElementById('btn-header-logout');
+    if (btnHeaderLogout) {
+      btnHeaderLogout.title = isVi ? 'Đăng xuất' : 'Sign Out';
+      btnHeaderLogout.setAttribute('aria-label', btnHeaderLogout.title);
+      const logoutText = btnHeaderLogout.querySelector('.auth-btn-text');
+      if (logoutText) logoutText.innerText = isVi ? 'Đăng xuất' : 'Sign Out';
+    }
+
+    const btnHeaderLogin = document.getElementById('btn-header-login');
+    if (btnHeaderLogin) {
+      btnHeaderLogin.title = isVi ? 'Đăng nhập' : 'Sign In';
+      btnHeaderLogin.setAttribute('aria-label', btnHeaderLogin.title);
+      const loginText = btnHeaderLogin.querySelector('.auth-btn-text');
+      if (loginText) loginText.innerText = isVi ? 'Đăng nhập' : 'Sign In';
+    }
+
+    const btnSplashLogout = document.getElementById('btn-splash-logout');
+    if (btnSplashLogout) {
+      btnSplashLogout.title = isVi ? 'Đăng xuất' : 'Sign Out';
+      btnSplashLogout.setAttribute('aria-label', btnSplashLogout.title);
+    }
+
+    const brandHomeLink = document.getElementById('brand-home-link');
+    if (brandHomeLink) {
+      brandHomeLink.title = isVi ? 'Trang chủ chọn bài' : 'Missions Hub';
+    }
+
+    const rankingBtn = document.getElementById('btn-header-ranking');
+    if (rankingBtn) {
+      rankingBtn.title = isVi ? 'Bảng xếp hạng' : 'Leaderboard';
+      rankingBtn.setAttribute('aria-label', rankingBtn.title);
+    }
+
+    const teacherBtn = document.getElementById('btn-header-teacher');
+    if (teacherBtn) {
+      teacherBtn.title = isVi ? 'Bảng điều khiển Giáo viên' : 'Teacher Dashboard';
+      teacherBtn.setAttribute('aria-label', teacherBtn.title);
+    }
+
     if (typeof this.syncSettingsModalContent === 'function') {
       this.syncSettingsModalContent();
     }

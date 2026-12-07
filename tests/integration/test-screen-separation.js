@@ -180,6 +180,16 @@ const soundBtn = doc.registerElement('btn-toggle-sound', new MockElement('button
 const soundIcon = doc.registerElement('sound-icon', new MockElement('span', 'sound-icon'));
 soundBtn.appendChild(soundIcon);
 const btnStartHeader = doc.registerElement('btn-header-start', new MockElement('a', 'btn-header-start'));
+const btnHeaderLogout = doc.registerElement('btn-header-logout', new MockElement('button', 'btn-header-logout'));
+const btnHeaderLogoutText = new MockElement('span');
+btnHeaderLogoutText.className = 'auth-btn-text';
+btnHeaderLogoutText.innerText = 'Đăng xuất';
+btnHeaderLogout.appendChild(btnHeaderLogoutText);
+const btnHeaderLogin = doc.registerElement('btn-header-login', new MockElement('button', 'btn-header-login'));
+const btnHeaderLoginText = new MockElement('span');
+btnHeaderLoginText.className = 'auth-btn-text';
+btnHeaderLoginText.innerText = 'Đăng nhập';
+btnHeaderLogin.appendChild(btnHeaderLoginText);
 
 // Mock TaskEngine & I18N
 global.TaskEngine = class MockTaskEngine {
@@ -192,6 +202,7 @@ global.I18N = {
   t(key) { return key; },
   setLang(l) { this.currentLang = l; }
 };
+win.I18N = global.I18N;
 
 // Load AppController
 const appCode = fs.readFileSync(path.resolve(__dirname, '../../js/app.js'), 'utf-8');
@@ -243,5 +254,16 @@ assert.equal(soundIcon.innerText, '🔇', 'Sound icon should be 🔇 when muted'
 app.syncSoundUI(false);
 assert.equal(soundIcon.innerText, '🔊', 'Sound icon should be 🔊 when unmuted');
 console.log('✓ Sound Toggle: Sound muting and unmuting verified and synchronized across UI');
+
+// 6. Test: Header auth buttons update with language selection (EN -> Sign Out / Sign In, VI -> Đăng xuất / Đăng nhập)
+global.I18N.setLang('en');
+app.syncHeaderLanguage();
+assert.equal(btnHeaderLogoutText.innerText, 'Sign Out', 'Header logout button must display Sign Out in English');
+assert.equal(btnHeaderLoginText.innerText, 'Sign In', 'Header login button must display Sign In in English');
+global.I18N.setLang('vi');
+app.syncHeaderLanguage();
+assert.equal(btnHeaderLogoutText.innerText, 'Đăng xuất', 'Header logout button must display Đăng xuất in Vietnamese');
+assert.equal(btnHeaderLoginText.innerText, 'Đăng nhập', 'Header login button must display Đăng nhập in Vietnamese');
+console.log('✓ Header Auth Language Sync: Sign Out / Sign In updates accurately on language change');
 
 console.log('\n🎉 ALL SCREEN SEPARATION TESTS PASSED SUCCESSFULLY! 🎉');
