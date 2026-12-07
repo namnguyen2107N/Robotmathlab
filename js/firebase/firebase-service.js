@@ -51,6 +51,11 @@ class FirebaseService {
           this.auth = window.firebase.auth();
           this.db = window.firebase.database();
 
+          // Chỉ duy trì phiên đăng nhập trong tab hiện tại để khi mở lại link luôn hiện màn hình đăng nhập
+          if (window.firebase.auth?.Auth?.Persistence?.SESSION && typeof this.auth.setPersistence === 'function') {
+            this.auth.setPersistence(window.firebase.auth.Auth.Persistence.SESSION).catch(() => {});
+          }
+
           // Lắng nghe trạng thái kết nối Realtime Database (.info/connected)
           const connectedRef = this.db.ref('.info/connected');
           connectedRef.on('value', (snap) => {
@@ -63,7 +68,22 @@ class FirebaseService {
           });
 
           // Lắng nghe trạng thái xác thực người dùng
+          let initialAuthHandled = false;
           this.auth.onAuthStateChanged(async (firebaseUser) => {
+            const isFreshVisit = !initialAuthHandled
+              && typeof sessionStorage !== 'undefined'
+              && sessionStorage.getItem('rml_started') !== 'true';
+            initialAuthHandled = true;
+
+            if (firebaseUser && isFreshVisit) {
+              try {
+                await this.auth.signOut();
+              } catch (_) {}
+              this.handleFirebaseUserSignedOut();
+              resolve(true);
+              return;
+            }
+
             if (firebaseUser) {
               await this.handleFirebaseUserSignedIn(firebaseUser);
             } else {
@@ -96,7 +116,15 @@ class FirebaseService {
     this.isOnline = false;
     console.info(`[FirebaseService] Offline mode active: ${reason}`);
 
-    // Khôi phục tài khoản local nếu đã lưu
+    const hasActiveTabSession = typeof sessionStorage === 'undefined'
+      || sessionStorage.getItem('rml_started') === 'true';
+
+    if (!hasActiveTabSession) {
+      this.clearLocalCurrentAccount();
+      return;
+    }
+
+    // Khôi phục tài khoản local nếu đang trong cùng phiên tab
     const cachedAccount = this.getLocalCurrentAccount();
     if (cachedAccount) {
       this.account = cachedAccount;
