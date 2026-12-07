@@ -1,5 +1,20 @@
 /* Robot Math Lab - auth gate + account panel */
 
+html.rml-restoring-session body > * {
+  visibility: hidden;
+}
+
+html.rml-restoring-session body::after {
+  content: '🤖';
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0f172a;
+  font-size: 3rem;
+  z-index: 2147483001;
+}
+
 html.rml-auth-pending,
 html.rml-auth-pending body {
   overflow: hidden !important;
@@ -153,8 +168,11 @@ form.rml-auth-form[hidden],
 }
 
 .rml-auth-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   flex: 0 0 auto;
-  padding: 8px 12px;
+  padding: 3px;
   border-radius: 999px;
   border: 1px solid #cbd5e1;
   background: #f8fafc;
@@ -164,6 +182,17 @@ form.rml-auth-form[hidden],
   font-weight: 800;
   letter-spacing: 0.06em;
   cursor: pointer;
+}
+
+.rml-auth-lang-choice {
+  padding: 0.35rem 0.55rem;
+  border-radius: 999px;
+}
+
+.rml-auth-lang-choice.active {
+  background: #facc15;
+  color: #713f12;
+  box-shadow: 0 1px 0 #ca8a04;
 }
 
 .rml-auth-lang:hover {
@@ -937,7 +966,7 @@ form.rml-auth-form[hidden],
 }
 
 .splash-auth-mount .rml-auth-lang {
-  padding: 4px 10px;
+  padding: 3px;
   font-size: 0.72rem;
   border-radius: 9999px;
   border: 1.5px solid #cbd5e1;

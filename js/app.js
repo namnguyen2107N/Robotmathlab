@@ -96,10 +96,11 @@ class AppController {
     const isHub = currentHash === '#hub';
 
     // Nếu người dùng đã có tài khoản hoặc phiên đã bắt đầu: vào ngay bên trong, loại bỏ #start
-    const hasAccount = !!(window.FirebaseService?.account || window.RMLAuth?.account || localStorage.getItem('rml_account_id'));
+    const hasAccount = !!(window.FirebaseService?.account || window.RMLAuth?.account ||
+      (!window.RML_AUTH_REQUIRED && localStorage.getItem('rml_account_id')));
     const isStarted = sessionStorage.getItem('rml_started') === 'true';
 
-    if (hasAccount || isStarted) {
+    if (hasAccount || (!window.RML_AUTH_REQUIRED && isStarted)) {
       this.hideSplashScreen();
       if (!currentHash || currentHash === '#start' || currentHash === '#welcome') {
         const userRole = localStorage.getItem('rml_user_role') || window.FirebaseService?.account?.role || window.RMLAuth?.account?.role;
@@ -285,6 +286,12 @@ class AppController {
 
   handleRoute() {
     const hash = window.location.hash || '#start';
+    const confirmedAccount = window.RMLAuth?.account || window.FirebaseService?.account;
+    if (window.RML_AUTH_REQUIRED && !confirmedAccount && hash !== '#start' && hash !== '#welcome') {
+      window.location.hash = '#start';
+      this.showSplashScreen();
+      return;
+    }
     document.body.classList.toggle('view-hub', hash === '#hub');
 
     // 1. Dọn dẹp mô phỏng đang chạy nếu rời khỏi màn hình task
@@ -336,7 +343,7 @@ class AppController {
     // 5. Điều hướng theo hash - TÁCH BIỆT HOÀN TOÀN START SCREEN VÀ GAME SCREEN
     if (hash === '#start' || hash === '#welcome') {
       // Yêu cầu: Nếu có tài khoản rồi vào ngay bên trong và loại bỏ #start
-      const hasAccount = !!(account || localStorage.getItem('rml_account_id'));
+      const hasAccount = !!(account || (!window.RML_AUTH_REQUIRED && localStorage.getItem('rml_account_id')));
       if (hasAccount) {
         this.hideSplashScreen();
         const userRole = account?.role || localStorage.getItem('rml_user_role');
@@ -814,16 +821,6 @@ class AppController {
         opt.setAttribute('aria-checked', isMatch ? 'true' : 'false');
       });
 
-      const eyebrow = document.getElementById('splash-eyebrow');
-      if (eyebrow) {
-        eyebrow.innerText = lang === 'vi' ? '★ TOÁN CHUYỂN ĐỘNG & ROBOT ★' : '★ MOTION MATH & ROBOTS ★';
-      }
-
-      const subtitle = document.getElementById('splash-subtitle');
-      if (subtitle) {
-        subtitle.innerText = lang === 'vi' ? 'TOÁN CHUYỂN ĐỘNG' : 'MOTION MATH';
-      }
-
       const nameLabel = document.getElementById('splash-name-label');
       if (nameLabel) {
         nameLabel.innerText = lang === 'vi' ? '🧑‍🎓 TÊN BẠN:' : '🧑‍🎓 STUDENT:';
@@ -1175,6 +1172,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!window.App) {
       window.App = new AppController();
     }
+    document.documentElement?.classList?.remove('rml-restoring-session');
   };
 
   if (window.RML_AUTH_REQUIRED && !window.RMLAuth) {
@@ -1188,6 +1186,4 @@ document.addEventListener('DOMContentLoaded', () => {
     start();
   }
 
-  // Safety fallback: ensure app tools and router are live even if auth takes a moment
-  setTimeout(start, 400);
 });

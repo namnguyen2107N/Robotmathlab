@@ -317,10 +317,15 @@ async function testStartScreenAuth() {
 
   const langBtn = mountEl.querySelector('#rml-auth-lang');
   assert.ok(langBtn, 'Language button #rml-auth-lang should exist');
+  assert.ok(mountEl.innerHTML.includes('rml-auth-lang-choice active">VIE'), 'VIE should be highlighted when Vietnamese is active');
   langBtn.click();
 
   assert.strictEqual(reloadCalled, false, 'Language toggle must NOT trigger location.reload()');
   assert.strictEqual(global.window.I18N.currentLang, 'en', 'Language should have switched to English in-place');
+  // This minimal I18N mock does not dispatch languageChanged; refresh the gate to inspect its rendered state.
+  await global.window.RMLAuth.refresh();
+  assert.ok(mountEl.innerHTML.includes('rml-auth-lang-choice active">EN'), 'EN should be highlighted when English is active');
+  assert.ok(!mountEl.innerHTML.includes('Firebase Realtime:'), 'Login screen should not show Firebase status');
   console.log('✓ Verified: Language switches in-place smoothly without page reload');
 
   // Test 7: Post-logout Login Modal Overlay & Registration flow

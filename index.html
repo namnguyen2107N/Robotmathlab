@@ -4,6 +4,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    try {
+      if (localStorage.getItem('rml_firebase_account')) {
+        document.documentElement.classList.add('rml-restoring-session');
+      }
+    } catch (_) { }
+  </script>
   <title>Robot Math Lab - Kids Fun Math & Robotics Simulation</title>
   <meta name="description"
     content="Virtual Robotics simulation platform helping elementary students master problem-solving in Math and STEM English." />
@@ -22,7 +29,7 @@
   <link rel="stylesheet" href="css/splash.css?v=20261207g" />
 
   <!-- Login / registration gate -->
-  <link rel="stylesheet" href="css/auth.css?v=20261207f" />
+  <link rel="stylesheet" href="css/auth.css?v=20261208b" />
 
   <!-- Ranking and Teacher Dashboard stylesheets -->
   <link rel="stylesheet" href="css/ranking.css" />
@@ -271,13 +278,11 @@
 
             <!-- Header & App Title -->
             <div class="signboard-header">
-              <div class="arcade-eyebrow" id="splash-eyebrow">★ TOÁN CHUYỂN ĐỘNG & ROBOT ★</div>
               <h1 class="arcade-title grand-title">
                 <span class="title-word-1">ROBOT</span>
                 <span class="title-word-2">MATH</span>
                 <span class="title-word-3">LAB</span>
               </h1>
-              <div class="arcade-sub grand-sub" id="splash-subtitle">TOÁN CHUYỂN ĐỘNG</div>
             </div>
 
             <!-- Integrated Start Screen Auth & Mission Launcher Mount -->
@@ -472,8 +477,8 @@
   <script src="js/ranking.js"></script>
   <script src="js/teacher-dashboard.js"></script>
   <script src="js/sparky-mascot.js"></script>
-  <script src="js/auth.js?v=20261207f"></script>
-  <script src="js/app.js?v=20261208j"></script>
+  <script src="js/auth.js?v=20261208b"></script>
+  <script src="js/app.js?v=20261208l"></script>
 
   <!-- =========================================================================
        IN-WEBSITE CONFIRMATION MODAL (NO NATIVE BROWSER POPUPS)

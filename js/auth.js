@@ -105,8 +105,6 @@
       noClass: 'Chưa có lớp',
       logoutConfirm: 'Bạn có chắc muốn đăng xuất khỏi tài khoản này?',
       logoutFailed: 'Không đăng xuất được. Vui lòng thử lại.',
-      langButton: 'EN',
-      firebaseConnected: '🔥 Firebase Realtime: Đã kết nối',
       firebaseOffline: '⚡ Chế độ Cục bộ (Local Demo)',
     },
     en: {
@@ -175,8 +173,6 @@
       noClass: 'No class assigned',
       logoutConfirm: 'Are you sure you want to sign out?',
       logoutFailed: 'Could not sign out. Please try again.',
-      langButton: 'VIE',
-      firebaseConnected: '🔥 Firebase Realtime: Connected',
       firebaseOffline: '⚡ Local Demo Mode',
     },
   };
@@ -409,17 +405,17 @@
     if (!customMount && mount) {
       removeOverlay();
     }
-    const isOnline = window.FirebaseService?.isOnline;
-    // Yêu cầu: Ẩn ⚡ Chế độ Cục bộ (Local Demo)
-    const statusBadgeHtml = isOnline
-      ? `<div class="rml-db-badge-wrap"><span class="rml-db-badge status-online">${escapeHtml(t.firebaseConnected)}</span></div>`
-      : '';
+    const lang = getCurrentLang();
 
     container.innerHTML = `
       <div class="splash-auth-card rml-auth-card" role="region" aria-label="Đăng nhập hoặc tạo tài khoản Robot Math Lab">
         <div class="rml-auth-top rml-compact-top">
-          ${statusBadgeHtml}
-          <button type="button" class="rml-auth-lang" id="rml-auth-lang" title="Chuyển ngôn ngữ / Switch language">${escapeHtml(t.langButton)}</button>
+          <button type="button" class="rml-auth-lang" id="rml-auth-lang"
+            title="${lang === 'vi' ? 'Đang chọn Tiếng Việt. Bấm để chuyển sang English' : 'English selected. Click to switch to Tiếng Việt'}"
+            aria-label="${lang === 'vi' ? 'Đang chọn Tiếng Việt. Bấm để chuyển sang English' : 'English selected. Click to switch to Tiếng Việt'}">
+            <span class="rml-auth-lang-choice ${lang === 'vi' ? 'active' : ''}">VIE</span>
+            <span class="rml-auth-lang-choice ${lang === 'en' ? 'active' : ''}">EN</span>
+          </button>
         </div>
 
         <h2 id="rml-auth-title" class="rml-auth-title sr-only">${escapeHtml(t.title)}</h2>
@@ -1058,11 +1054,6 @@
     const school = escapeHtml(account.schoolName || account.school_name || 'Robot Math Lab');
     const className = escapeHtml(account.className || account.class_name || (isTeacher ? (lang === 'vi' ? 'Khối phụ trách' : 'Assigned Class') : (lang === 'vi' ? 'Lớp học' : 'Class')));
     const classroomId = account.classroomId ? escapeHtml(account.classroomId) : '';
-    const isOnline = window.FirebaseService?.isOnline;
-    // Yêu cầu: Ẩn ⚡ Chế độ Cục bộ (Local Demo)
-    const statusPillHtml = isOnline
-      ? `<span class="splash-pill status-online">${escapeHtml(t.firebaseConnected)}</span>`
-      : '';
 
     mount.innerHTML = `
       <div class="splash-welcome-card" role="region" aria-label="Hồ sơ tài khoản">
@@ -1078,7 +1069,6 @@
               <span class="splash-pill pill-school">🏫 ${school}</span>
               <span class="splash-pill pill-class">📚 ${className}</span>
               ${classroomId ? `<span class="splash-pill pill-code">🏷️ ${classroomId}</span>` : ''}
-              ${statusPillHtml}
             </div>
           </div>
         </div>
@@ -1321,9 +1311,11 @@
           return;
         }
       }
+      document.documentElement.classList.remove('rml-restoring-session');
       renderGate();
     } catch (err) {
       console.warn('[RMLAuth] Bootstrap warning:', err);
+      document.documentElement.classList.remove('rml-restoring-session');
       renderGate();
     } finally {
       state.booting = false;
