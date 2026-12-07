@@ -188,6 +188,14 @@ global.localStorage = {
   clear: () => { Object.keys(localStorageData).forEach(k => delete localStorageData[k]); }
 };
 
+const sessionStorageData = {};
+global.sessionStorage = {
+  getItem: (key) => sessionStorageData[key] || null,
+  setItem: (key, val) => { sessionStorageData[key] = String(val); },
+  removeItem: (key) => { delete sessionStorageData[key]; },
+  clear: () => { Object.keys(sessionStorageData).forEach(k => delete sessionStorageData[k]); }
+};
+
 const domElements = new Map();
 global.document = {
   readyState: 'complete',
@@ -287,9 +295,13 @@ async function testStartScreenAuth() {
   assert.ok(mountEl.innerHTML.includes('btn-splash-switch-account'), 'Welcome card must contain switch account / logout button');
   console.log('✓ Verified: Authenticated Welcome Card contains School, Class, and START button');
 
-  // Test 5: Switch account / logout restores Login/Register form into #splash-auth-mount
+  // Test 5: Switch account / logout from #hub restores Login/Register form into #splash-auth-mount and returns to #start
+  global.window.location.hash = '#hub';
+  global.sessionStorage.setItem('rml_started', 'true');
   await global.window.RMLAuth.logout();
   assert.strictEqual(global.window.RMLAuth.authenticated, false, 'Should be unauthenticated after logout');
+  assert.strictEqual(global.window.location.hash, '#start', 'Logout must return route hash to #start so login screen is shown');
+  assert.strictEqual(global.sessionStorage.getItem('rml_started'), null, 'Logout must clear rml_started session flag');
   assert.ok(mountEl.innerHTML.includes('rml-auth-tabs'), 'Mount should now display login and register tabs');
   assert.ok(mountEl.innerHTML.includes('rml-register-school'), 'Registration form must include school input field');
   assert.ok(mountEl.innerHTML.includes('rml-register-class'), 'Registration form must include class input field');

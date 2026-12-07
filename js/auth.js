@@ -1263,6 +1263,9 @@
     localStorage.removeItem('rml_account_id');
     localStorage.removeItem('rml_user_role');
     localStorage.removeItem('rml_classroom_id');
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      sessionStorage.removeItem('rml_started');
+    }
 
     closeLoginOverlay();
     showToast(isVi ? 'Đã đăng xuất thành công!' : 'Signed out successfully!', '🚪');
@@ -1288,9 +1291,9 @@
     const btnTeacher = document.getElementById('btn-header-teacher');
     if (btnTeacher) btnTeacher.style.display = 'none';
 
-    // Nếu đang ở màn hình giáo viên, chuyển về #hub
-    if (window.location.hash === '#teacher' || window.location.hash === '#teacher-dashboard') {
-      window.location.hash = '#hub';
+    // Quay về màn hình khởi động / đăng nhập (#start) sau khi đăng xuất
+    if (window.location) {
+      window.location.hash = '#start';
     }
 
     const mount = getMount();
