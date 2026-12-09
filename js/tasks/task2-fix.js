@@ -5,7 +5,7 @@
  * Follow-up lookback uses open, neutral questions without spoiler guidance:
  * - What do you observe?
  * - Did the result reach the target?
- * - Why do you think this happened?
+ * - How did the running time affect the distance traveled?
  * - What would you like to adjust?
  * Adjusted run: 4 m/s for 300 s -> reaches 1200 m (1.2 km = 1200 m, 300 s = 5 minutes).
  */
@@ -19,7 +19,7 @@ window.Task2Fix = {
   taglineVi: 'Kiểm tra, phát hiện, giải thích và điều chỉnh',
 
   // Problem description: neutral, accurate
-  descriptionEn: 'A robot needs to travel 1,2 kilometers at a constant speed of 4 meters per second. How many minutes does the robot need to reach the destination?',
+  descriptionEn: 'A robot needs to travel 1.2 kilometers at a constant speed of 4 meters per second. How many minutes does the robot need to reach the destination?',
   descriptionVi: 'Một rô-bốt cần di chuyển quãng đường 1,2 km với vận tốc không đổi 4 mét/giây. Hỏi rô-bốt cần bao nhiêu phút để đến đích?',
 
   // Problem parameters
@@ -45,9 +45,9 @@ window.Task2Fix = {
     targetQuestionEn: 'What is the required target quantity and unit to find?',
     targetQuestionVi: 'Đại lượng và đơn vị cần tìm trong đề bài là gì?',
     targetOptions: [
-      { id: 'time_minutes', label: 'Time in minutes (Thời gian tính bằng phút)', correct: true },
-      { id: 'speed_ms', label: 'Speed in m/s (Vận tốc tính bằng m/s)', correct: false },
-      { id: 'distance_km', label: 'Distance in km (Quãng đường tính bằng km)', correct: false }
+      { id: 'time_minutes', label: 'Time in minutes', correct: true },
+      { id: 'speed_ms', label: 'Speed in m/s', correct: false },
+      { id: 'distance_km', label: 'Distance in km', correct: false }
     ]
   },
 
@@ -64,7 +64,7 @@ window.Task2Fix = {
     calcPromptVi: 'Nhập thời gian tính bằng giây:',
     expectedResult: 300,
     resultUnit: 's',
-    projectedParamsEn: 'Theoretical time needed for 1200m:',
+    projectedParamsEn: 'Theoretical time needed for 1,200 m:',
     projectedParamsVi: 'Thời gian lý thuyết cần để tới mốc 1200m:'
   },
 
@@ -80,13 +80,13 @@ window.Task2Fix = {
 
   // Step 4: Look Back
   step4: {
-    checkQuestionEn: 'Did the robot reach the 1200m destination on this run?',
+    checkQuestionEn: 'Did the robot reach the 1,200 m destination on this run?',
     checkQuestionVi: 'Kết quả có đạt mục tiêu (đích 1200 m) không?',
 
     // Neutral observation questions after run
-    observationQuestionEn: 'What do you observe on the track?',
+    observationQuestionEn: 'Where did the robot stop relative to the destination marker?',
     observationQuestionVi: 'Em nhận thấy điều gì trên đường chạy?',
-    discrepancyQuestionEn: 'What do you observe on the track?',
+    discrepancyQuestionEn: 'Where did the robot stop relative to the destination marker?',
     discrepancyQuestionVi: 'Em nhận thấy điều gì trên đường chạy?',
     discrepancyOptions: [
       { id: 'shortfall_960m', label: 'The robot stopped before the destination marker', correct: true },
@@ -94,9 +94,9 @@ window.Task2Fix = {
       { id: 'stopped_start', label: 'The robot stopped at the start line', correct: false }
     ],
 
-    reasonQuestionEn: 'Why do you think this happened?',
+    reasonQuestionEn: 'How did the running time affect the distance traveled?',
     reasonQuestionVi: 'Theo em, tại sao điều này xảy ra?',
-    diagnosisQuestionEn: 'Why do you think this happened?',
+    diagnosisQuestionEn: 'How did the running time affect the distance traveled?',
     diagnosisQuestionVi: 'Theo em, tại sao điều này xảy ra?',
     diagnosisOptions: [
       { id: 'ran_240s_only', label: 'The running time was too short', correct: true },
@@ -110,14 +110,14 @@ window.Task2Fix = {
     revisionPromptVi: 'Nhập giá trị Thời gian đã điều chỉnh cho rô-bốt (đơn vị: giây):',
     correctedTimeExpected: 300,
 
-    reflectionPromptEn: 'How did adjusting the time parameter from 240s to 300s (5 minutes) allow the robot to reach the 1200m destination?',
+    reflectionPromptEn: 'How did adjusting the time parameter from 240 s to 300 s (5 minutes) allow the robot to reach the 1,200 m destination?',
     reflectionPromptVi: 'Việc điều chỉnh thời gian từ 240 giây lên 300 giây (5 phút) đã giúp rô-bốt đi đến đúng đích 1200 m như thế nào?',
 
-    getMathProof: (inputs, isVi) => {
+    getMathProof: (inputs) => {
       const v = inputs.step3?.speed !== undefined ? inputs.step3.speed : 4;
       const t = inputs.step3?.time !== undefined ? inputs.step3.time : 300;
       const s = Number((v * t).toFixed(1));
-      return `<strong>s = v × t</strong> = ${v} m/s × ${t} s = <strong>${s} m = 1,2 km</strong> &nbsp; (300 s = 5 phút)`;
+      return `<strong>s = v × t</strong> = ${v} m/s × ${t} s = <strong>${s.toLocaleString('en-US')} m = ${(s / 1000).toLocaleString('en-US')} km</strong><br>${t} s = ${(t / 60).toLocaleString('en-US')} minutes`;
     }
   },
 
@@ -125,20 +125,20 @@ window.Task2Fix = {
   hints: [
     {
       level: 1,
-      title: 'Đổi đơn vị và quan sát điểm dừng',
-      en: '1.2 km = 1200 m. Look at the canvas ruler: The robot stopped at 960m. Did it reach the 1200m destination marker?',
+      title: 'Converting the distance',
+      en: '1.2 km = 1,200 m. Look at the canvas ruler: The robot stopped at 960 m. Did it reach the 1,200 m destination marker?',
       vi: '1,2 km = 1200 m. Nhìn vào thước đo đường chạy: Rô-bốt dừng ở mốc 960 m. Đã đến vạch đích 1200 m chưa?'
     },
     {
       level: 2,
-      title: 'Khoảng cách còn thiếu',
-      en: 'With speed = 4 m/s in 240 seconds, the robot travels: 4 × 240 = 960m. It is still 1200 - 960 = 240m short. How many seconds does it need for all 1200m?',
+      title: 'Finding the shortfall',
+      en: 'With speed = 4 m/s in 240 s, the robot travels: 4 × 240 = 960 m. It is still 1,200 - 960 = 240 m short. How many seconds does it need for all 1,200 m?',
       vi: 'Với vận tốc 4 m/s trong 240 giây, rô-bốt đi được: 4 × 240 = 960 m. Còn thiếu 1200 - 960 = 240 m. Cần bao nhiêu giây để rô-bốt đi hết 1200 m?'
     },
     {
       level: 3,
-      title: 'Thời gian chính xác và điều chỉnh',
-      en: 'Time needed: t = 1200 ÷ 4 = 300 seconds = 5 minutes. Adjust the robot running time to 300 seconds to reach the 1200m goal!',
+      title: 'Adjusting the running time',
+      en: 'Time needed: t = 1,200 ÷ 4 = 300 s = 5 minutes. Adjust the robot running time to 300 s to reach the 1,200 m goal!',
       vi: 'Thời gian cần thiết: t = 1200 ÷ 4 = 300 giây = 5 phút. Hãy điều chỉnh thời gian chạy thành 300 giây để rô-bốt đến đúng mốc 1200 m!'
     }
   ]

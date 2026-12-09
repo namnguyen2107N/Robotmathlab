@@ -12,14 +12,8 @@
 (function () {
   const STORAGE_KEY = 'rml_ui_language';
   const LEGACY_STORAGE_KEY = 'rml_language';
-  let currentLang = 'en'; // Default to English as requested
-  try {
-    if (typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem(LEGACY_STORAGE_KEY) || localStorage.getItem(STORAGE_KEY);
-      if (stored === 'vi' || stored === 'en') currentLang = stored;
-    }
-  } catch (_) { }
-
+  // Always open the English interface, including on devices with an older language preference.
+  let currentLang = 'en';
   function syncDocumentLanguage() {
     if (typeof document !== 'undefined' && document.documentElement) {
       document.documentElement.lang = currentLang;
@@ -40,7 +34,7 @@
       lang_switch_title: 'Switch Interface Language',
       settings_btn_title: 'Settings & Student Profile',
       settings_modal_title: '⚙️ Settings & Profile',
-      settings_modal_subtitle: 'Name, language and sound settings',
+      settings_modal_subtitle: 'Display name and sound settings',
       settings_name_label: 'Student Name:',
       settings_name_hint: 'Used to greet you in the app',
       settings_name_save: 'Save',
@@ -65,7 +59,7 @@
       btn_start: 'Start 🚀',
       student_name_label: 'Student Name / ID:',
       student_name_placeholder: 'Enter your name...',
-      robot_bubble_welcome: "Hi! I'm Sparky. Choose a language, then press Start. 🤖",
+      robot_bubble_welcome: "Hi! I'm Sparky. Press Start to explore the missions. 🤖",
       robot_easter_egg: 'Yay! Let\'s learn Math and code robots together! 🚀',
       scroll_down_hint: 'Click Start to enter missions!',
       btn_enter_missions: 'Start a mission ➔',
@@ -75,18 +69,18 @@
       hub_section_title: 'Choose Your Mission',
 
       // Task 1 Card
-      task1_badge: '🎯 Task 1',
-      task1_title: 'Reach the Goal',
+      task1_badge: '🎯 Level 1',
+      task1_title: 'Task 1: Reach the Goal',
       task1_btn: 'Start Mission 1 ➔',
 
       // Task 2 Card
-      task2_badge: '🔧 Task 2',
-      task2_title: 'The Unexpected Journey',
+      task2_badge: '🔧 Level 2',
+      task2_title: 'Task 2: The Unexpected Journey',
       task2_btn: 'Start Mission 2 ➔',
 
       // Task 3 Card
-      task3_badge: '🆕 Task 3',
-      task3_title: 'The On-Time Challenge',
+      task3_badge: '🆕 Level 3',
+      task3_title: 'Task 3: The On-Time Challenge',
       task3_btn: 'Start Mission 3 ➔',
 
       // Workspace Common
@@ -94,7 +88,7 @@
       btn_hint: '💡 Hint',
       btn_dict: '📖 Dictionary',
       btn_feedback: '📋 Feedback',
-      btn_journal: '📒 Journal',
+      btn_journal: '📒 Activity Journal',
       confirm_leave_task: 'Are you sure you want to return to Missions Hub? Your progress has been logged.',
 
       // Problem Statement Card
@@ -105,7 +99,7 @@
 
       // Simulation Card
       sim_track_title: 'Virtual Robot Track',
-      sim_target_label: 'Target:',
+      sim_target_label: 'Target Distance:',
       sim_speed_label: 'Speed (v)',
       sim_time_label: 'Time (t)',
       sim_dist_label: 'Distance (s)',
@@ -136,9 +130,9 @@
       track_view_track_btn: '🔍 View Robot Track',
       track_status_ready: 'Ready. Check the parameters, then press "Run Robot".',
       track_status_running: 'Robot is moving at {speed} {speedUnit} for {time} {timeUnit}...',
-      track_status_finished: 'Simulation finished. Robot traveled {dist} {unit}.',
-      track_result_match: '🎯 Target Reached! Robot traveled exactly {dist} {unit} to the destination!',
-      track_result_mismatch: '⚠️ Target Missed: Robot traveled {dist} {unit} (Target is {target} {unit}).',
+      track_status_finished: 'Simulation Finished',
+      track_result_match: 'Target Reached',
+      track_result_mismatch: 'Target Missed',
 
       s1_given_heading: 'Given Information in Problem:',
       s1_error_missing: 'Please enter all given quantities and choose the target to find!',
@@ -159,14 +153,14 @@
       s3_btn_rerun: '🔁 Re-run Robot',
       s3_btn_next: 'Check Results ➔',
       s3_obs_title: '📊 Simulation Observation:',
-      s3_obs_traveled: 'The robot traveled <strong>{dist} m</strong> in {time} seconds.',
-      s3_obs_target: 'Target destination: <strong>{target} m</strong>.',
+      s3_obs_traveled: 'Actual Distance: <strong>{dist} m</strong> · Time: {time} s',
+      s3_obs_target: 'Target Distance: <strong>{target} m</strong>',
       s3_val_error: 'Please enter valid parameters for the robot!',
 
-      s4_banner_success: '🎉 Robot reached the destination!',
-      s4_banner_retry: '⚠️ Robot did not land exactly on the target!',
-      s4_btn_yes: '✅ Yes, reached {target}m exactly',
-      s4_btn_no: '❌ No, did not reach {target}m',
+      s4_banner_success: '🎉 Target Reached',
+      s4_banner_retry: '⚠️ Target Missed',
+      s4_btn_yes: '✅ Yes, reached {target} m exactly',
+      s4_btn_no: '❌ No, did not reach {target} m',
       s4_btn_back: '← Back',
       s4_math_proof_title: 'Mathematical check:',
       s4_refl_placeholder: 'Share your thoughts or strategies about this problem...',
@@ -179,8 +173,8 @@
       s4_choice_error: 'Please choose both the observation and the cause before testing a new plan.',
       s4_obs_prompt: '👀 Look at where the robot stopped on the track, then select your answer above.',
       s4_obs_accurate: 'Accurate Observation!',
-      s4_obs_shortfall: 'The robot stopped before reaching the target. Let us observe, analyze, and adjust the plan:',
-      s4_obs_recheck: 'Take another close look at the track ruler! The robot stopped at {actual}m, while the target flag is at {target}m. Did the robot reach the destination marker?',
+      s4_obs_shortfall: 'Compare the stopping point with the target, then adjust your plan.',
+      s4_obs_recheck: 'Take another close look at the track ruler! The robot stopped at {actual} m, while the target flag is at {target} m. Did the robot reach the destination marker?',
 
       // Mascot Sparky Cheer Messages
       sparky_step_1: "Read the problem carefully! Find what numbers are given! 🧐",
@@ -188,7 +182,7 @@
       sparky_step_3: "Check the parameters, then press 'Run Robot'. 🤖",
       sparky_step_4: "Check if the robot landed exactly on the target line! 🔍",
       sparky_victory: "The robot hit the target. Check the result. 🏆",
-      sparky_oops: "The robot stopped before the target marker! Continue to observe and analyze the result! 🔍",
+      sparky_oops: "Check where the robot stopped relative to the target marker. 🔍",
 
       // Dictionary Modal
       dict_title: 'Math & Robotics Dictionary',
@@ -353,8 +347,8 @@
 
       s4_banner_success: '🎉 Rô-bốt đã đến đúng vạch đích!',
       s4_banner_retry: '⚠️ Rô-bốt chưa đến đúng vạch đích yêu cầu!',
-      s4_btn_yes: '✅ Có, đến chính xác đích {target}m',
-      s4_btn_no: '❌ Chưa đạt, chưa đến đích {target}m',
+      s4_btn_yes: '✅ Có, đến chính xác đích {target} m',
+      s4_btn_no: '❌ Chưa đạt, chưa đến đích {target} m',
       s4_btn_back: '← Quay lại',
       s4_math_proof_title: 'Kiểm chứng bằng phép tính:',
       s4_refl_placeholder: 'Chia sẻ suy nghĩ hoặc bài học rút ra của bạn về bài toán này...',
@@ -368,7 +362,7 @@
       s4_obs_prompt: '👀 Hãy quan sát vị trí dừng của rô-bốt trên đường chạy rồi chọn câu trả lời ở trên nhé!',
       s4_obs_accurate: 'Nhận định chính xác!',
       s4_obs_shortfall: 'Rô-bốt chưa đến vạch đích. Hãy cùng quan sát, phân tích và điều chỉnh phương án:',
-      s4_obs_recheck: 'Hãy quan sát kỹ lại thước đo trên đường chạy nhé! Rô-bốt dừng lại ở vạch {actual}m, còn lá cờ đích ở vạch {target}m. Như vậy rô-bốt đã đến đúng đích chưa?',
+      s4_obs_recheck: 'Hãy quan sát kỹ lại thước đo trên đường chạy nhé! Rô-bốt dừng lại ở vạch {actual} m, còn lá cờ đích ở vạch {target} m. Như vậy rô-bốt đã đến đúng đích chưa?',
 
       // Mascot Sparky Cheer Messages
       sparky_step_1: 'Hãy đọc kỹ đề bài và tìm xem bài toán cho những số liệu nào nhé! 🧐',
@@ -423,7 +417,10 @@
       let str = dict[key] || translations.en[key] || key;
       if (typeof str === 'string') {
         Object.keys(params).forEach(k => {
-          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), params[k]);
+          const value = typeof params[k] === 'number'
+            ? params[k].toLocaleString('en-US', { maximumSignificantDigits: 15 })
+            : params[k];
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), value);
         });
       }
       return str;

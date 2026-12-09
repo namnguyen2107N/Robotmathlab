@@ -95,7 +95,7 @@ class FirebaseService {
           console.log('[FirebaseService] Initialized with Firebase Web App configuration.');
         } else {
           // Kích hoạt chế độ Offline / Demo dự phòng
-          this.enableOfflineMode('Firebase chưa được cấu hình hoặc SDK chưa sẵn sàng. Đang chạy chế độ Local Demo.');
+          this.enableOfflineMode('Firebase is unavailable. Running in local demo mode.');
           resolve(false);
         }
       } catch (err) {
@@ -224,7 +224,7 @@ class FirebaseService {
       const role = profile?.role || 'student';
       const displayName = profile?.displayName
         || firebaseUser.displayName
-        || (firebaseUser.isAnonymous ? 'Học sinh khách' : (role === 'teacher' ? 'Thầy Cô Giáo' : 'Bé Yêu Toán'));
+        || (firebaseUser.isAnonymous ? 'Guest Explorer' : (role === 'teacher' ? 'Teacher' : 'Math Explorer'));
 
       const username = profile?.username
         || this.extractUsername(null, firebaseUser.email)
@@ -294,7 +294,7 @@ class FirebaseService {
               username: this.account.username,
               role: this.account.role || 'student',
               classroomId: this.account.classroomId || null,
-              currentTask: currentTask || 'Đang ở trang chủ',
+              currentTask: currentTask || 'Mission Hub',
               lastSeen: new Date().toISOString()
             };
             presenceRef.set(data);
@@ -319,7 +319,7 @@ class FirebaseService {
     if (!this.account?.uid) return;
     if (this.db && !this.account.isAnonymous) {
       try {
-        this.db.ref(`presence/${this.account.uid}/currentTask`).set(taskTitle || 'Đang ở trang chủ').catch(() => {});
+        this.db.ref(`presence/${this.account.uid}/currentTask`).set(taskTitle || 'Mission Hub').catch(() => {});
       } catch (_) {}
     }
   }
@@ -339,18 +339,18 @@ class FirebaseService {
     const cleanClass = String(className || '').trim();
     const cleanSchool = String(schoolName || '').trim();
 
-    if (!cleanName) throw new Error('Vui lòng nhập tên hiển thị.');
-    if (!cleanUser && !email) throw new Error('Vui lòng nhập tên đăng nhập hoặc email.');
-    if (!password || password.length < 6) throw new Error('Mật khẩu phải có ít nhất 6 ký tự.');
+    if (!cleanName) throw new Error('Enter a display name.');
+    if (!cleanUser && !email) throw new Error('Enter your username or email.');
+    if (!password || password.length < 6) throw new Error('Use a password with at least 6 characters.');
 
     // Kiểm tra mã đăng ký giáo viên
     if (chosenRole === 'teacher') {
       const inputCode = String(teacherCode || '').trim();
       const defaultTeacherSecret = 'RML-TEACHER-2026';
       if (inputCode && inputCode !== defaultTeacherSecret) {
-        throw new Error('Mã xác thực Giáo Viên không đúng. Vui lòng liên hệ quản trị viên trường học.');
+        throw new Error('Incorrect teacher verification code. Contact your school administrator.');
       }
-      // Giáo viên tự động được cấp mã lớp mới nếu chưa có
+      // Teacher tự động được cấp mã lớp mới nếu chưa có
       if (!assignedClassroomId) {
         assignedClassroomId = this.generateClassCode();
       }
@@ -372,7 +372,7 @@ class FirebaseService {
               classroomId: assignedClassroomId,
               teacherUid: user.uid,
               teacherName: cleanName,
-              className: cleanClass || `Lớp học của ${cleanName}`,
+              className: cleanClass || `Class of ${cleanName}`,
               schoolName: cleanSchool,
               createdAt: new Date().toISOString()
             });
@@ -460,8 +460,8 @@ class FirebaseService {
     await this.init();
 
     const cleanUser = String(username || '').trim();
-    if (!cleanUser) throw new Error('Vui lòng nhập tên đăng nhập hoặc email.');
-    if (!password) throw new Error('Vui lòng nhập mật khẩu.');
+    if (!cleanUser) throw new Error('Enter your username or email.');
+    if (!password) throw new Error('Enter your password.');
 
     let effectiveEmail = this.resolveEmail(cleanUser);
 
@@ -495,7 +495,7 @@ class FirebaseService {
           id: user.uid,
           uid: user.uid,
           username: profile?.username || cleanUser.toLowerCase(),
-          display_name: profile?.displayName || user.displayName || 'Bé Yêu Toán',
+          display_name: profile?.displayName || user.displayName || 'Math Explorer',
           email: user.email || effectiveEmail,
           role: role,
           classroomId: profile?.classroomId || null,
@@ -540,7 +540,7 @@ class FirebaseService {
       if (typeof window === 'undefined' || !window.document || !window.location?.protocol?.startsWith('http')) {
         return this.loginOAuthOffline('Google', preferredRole);
       }
-      throw new Error('Chưa kết nối Firebase! Vui lòng dán cấu hình Firebase của bạn vào file js/firebase/firebase-config.js để mở cửa sổ đăng nhập Google Popup.');
+      throw new Error('Google sign-in requires a Firebase connection. Please try again when connected.');
     }
   }
 
@@ -565,7 +565,7 @@ class FirebaseService {
       if (typeof window === 'undefined' || !window.document || !window.location?.protocol?.startsWith('http')) {
         return this.loginOAuthOffline('GitHub', preferredRole);
       }
-      throw new Error('Chưa kết nối Firebase! Vui lòng dán cấu hình Firebase của bạn vào file js/firebase/firebase-config.js để mở cửa sổ đăng nhập GitHub Popup.');
+      throw new Error('GitHub sign-in requires a Firebase connection. Please try again when connected.');
     }
   }
 
@@ -599,8 +599,8 @@ class FirebaseService {
             await this.db.ref(`classrooms/${classroomId}`).set({
               classroomId,
               teacherUid: firebaseUser.uid,
-              teacherName: firebaseUser.displayName || 'Thầy/Cô Giáo',
-              className: `Lớp học của ${firebaseUser.displayName || 'Giáo viên'}`,
+              teacherName: firebaseUser.displayName || 'Teacher',
+              className: `Class of ${firebaseUser.displayName || 'Teacher'}`,
               createdAt: new Date().toISOString()
             });
           } catch (_) {}
@@ -610,13 +610,13 @@ class FirebaseService {
       const cleanUsername = this.extractUsername(null, firebaseUser.email) || `user_${firebaseUser.uid.slice(0, 6)}`;
       profile = {
         uid: firebaseUser.uid,
-        displayName: firebaseUser.displayName || (chosenRole === 'teacher' ? 'Thầy Cô Giáo' : 'Bé Yêu Toán'),
+        displayName: firebaseUser.displayName || (chosenRole === 'teacher' ? 'Thầy Cô Giáo' : 'Math Explorer'),
         username: cleanUsername,
         email: firebaseUser.email || '',
         role: chosenRole,
         classroomId: classroomId,
-        className: (chosenRole === 'teacher' ? 'Khối 4 - 5' : 'Lớp 4A'),
-        schoolName: 'Tiểu học Robot Math Lab',
+        className: (chosenRole === 'teacher' ? 'Grades 4–5' : 'Class 4A'),
+        schoolName: 'Robot Math Lab Primary School',
         createdAt: new Date().toISOString(),
         lastLoginAt: new Date().toISOString()
       };
@@ -635,7 +635,7 @@ class FirebaseService {
       id: firebaseUser.uid,
       uid: firebaseUser.uid,
       username: profile.username || this.extractUsername(null, firebaseUser.email),
-      display_name: profile.displayName || firebaseUser.displayName || 'Bé Yêu Toán',
+      display_name: profile.displayName || firebaseUser.displayName || 'Math Explorer',
       email: firebaseUser.email || '',
       role: chosenRole,
       classroomId: classroomId,
@@ -658,7 +658,7 @@ class FirebaseService {
   loginOAuthOffline(providerName, preferredRole = 'student') {
     const role = preferredRole === 'teacher' ? 'teacher' : 'student';
     const randomId = Math.random().toString(36).substr(2, 5);
-    const displayName = role === 'teacher' ? `Thầy/Cô (${providerName})` : `Bé (${providerName})`;
+    const displayName = role === 'teacher' ? `Teacher (${providerName})` : `Student (${providerName})`;
     const username = `${providerName.toLowerCase()}_${randomId}`;
     const uid = `oauth_${providerName.toLowerCase()}_${Date.now()}`;
     const classroomId = role === 'teacher' ? this.generateClassCode() : null;
@@ -672,9 +672,9 @@ class FirebaseService {
       role,
       classroomId,
       isAnonymous: false,
-      className: role === 'teacher' ? 'Khối 4 - 5' : 'Lớp 4A',
-      schoolName: 'Tiểu học Robot Math Lab',
-      class_name: role === 'teacher' ? 'Khối 4 - 5' : 'Lớp 4A'
+      className: role === 'teacher' ? 'Grades 4–5' : 'Class 4A',
+      schoolName: 'Robot Math Lab Primary School',
+      class_name: role === 'teacher' ? 'Grades 4–5' : 'Class 4A'
     };
 
     this.account = account;
@@ -756,7 +756,7 @@ class FirebaseService {
    */
   async updateDisplayName(newName) {
     const cleanName = String(newName || '').trim();
-    if (!cleanName) throw new Error('Tên hiển thị không được để trống.');
+    if (!cleanName) throw new Error('Enter a display name.');
 
     if (this.auth && this.currentUser && !this.offlineMode) {
       try {
@@ -801,7 +801,7 @@ class FirebaseService {
       timeSeconds: scoreRecord.timeSeconds || 0,
       attempts: scoreRecord.attempts || 1,
       achievedAt: new Date().toISOString(),
-      studentName: this.account.display_name || 'Học sinh'
+      studentName: this.account.display_name || 'Student'
     };
 
     // 1. Lưu Local
@@ -970,8 +970,8 @@ class FirebaseService {
     return {
       classroomId,
       teacherUid: this.account?.uid,
-      teacherName: this.account?.display_name || 'Thầy/Cô',
-      className: `Lớp học ${classroomId}`,
+      teacherName: this.account?.display_name || 'Teacher',
+      className: `Class ${classroomId}`,
       createdAt: new Date().toISOString()
     };
   }
@@ -1028,11 +1028,11 @@ class FirebaseService {
 
             students.push({
               uid,
-              displayName: prof.displayName || prof.display_name || 'Học sinh',
+              displayName: prof.displayName || prof.display_name || 'Student',
               username: prof.username || '',
               online: presence.online === true,
               lastSeen: presence.lastSeen || prof.lastLoginAt,
-              currentTask: presence.currentTask || 'Nghỉ ngơi',
+              currentTask: presence.currentTask || 'Idle',
               totalScore,
               tasksCompleted,
               scores,
@@ -1071,11 +1071,11 @@ class FirebaseService {
 
           return matched.map(u => ({
             uid: u.uid || u.id,
-            displayName: u.display_name || u.displayName || 'Học sinh',
+            displayName: u.display_name || u.displayName || 'Student',
             username: u.username || '',
             online: true,
             lastSeen: new Date().toISOString(),
-            currentTask: 'Task 1: Hành trình đến đích',
+            currentTask: 'Task 1: Reach the Goal',
             totalScore: localTotal || 2850,
             tasksCompleted: localCompleted || 3,
             scores: localScores,
@@ -1093,7 +1093,7 @@ class FirebaseService {
         username: 'minhanh01',
         online: true,
         lastSeen: new Date().toISOString(),
-        currentTask: 'Task 1: Hành trình đến đích',
+        currentTask: 'Task 1: Reach the Goal',
         totalScore: 2850,
         tasksCompleted: 3,
         scores: {
@@ -1102,7 +1102,7 @@ class FirebaseService {
           'task3-new': { bestScore: 950, attempts: 2 }
         },
         recentSessions: [
-          { sessionId: 's1', taskTitle: 'Hành trình đến đích', startedAt: new Date(Date.now() - 600000).toISOString(), summary: { finalSuccess: true, totalAttempts: 2, totalTimeSeconds: 120 } }
+          { sessionId: 's1', taskTitle: 'Task 1: Reach the Goal', startedAt: new Date(Date.now() - 600000).toISOString(), summary: { finalSuccess: true, totalAttempts: 2, totalTimeSeconds: 120 } }
         ]
       },
       {
@@ -1111,7 +1111,7 @@ class FirebaseService {
         username: 'giabao2026',
         online: true,
         lastSeen: new Date().toISOString(),
-        currentTask: 'Task 2: Chuyến đi bất ngờ',
+        currentTask: 'Task 2: The Unexpected Journey',
         totalScore: 2720,
         tasksCompleted: 3,
         scores: {
@@ -1127,7 +1127,7 @@ class FirebaseService {
         username: 'khanhlinh',
         online: false,
         lastSeen: new Date(Date.now() - 7200000).toISOString(),
-        currentTask: 'Nghỉ ngơi',
+        currentTask: 'Idle',
         totalScore: 2640,
         tasksCompleted: 3,
         scores: {
@@ -1142,7 +1142,7 @@ class FirebaseService {
         username: 'duchuy',
         online: false,
         lastSeen: new Date(Date.now() - 86400000).toISOString(),
-        currentTask: 'Nghỉ ngơi',
+        currentTask: 'Idle',
         totalScore: 1710,
         tasksCompleted: 2,
         scores: {
@@ -1359,7 +1359,7 @@ class FirebaseService {
       const users = JSON.parse(localStorage.getItem(this.STORAGE_USERS_KEY) || '{}');
       const key = username.toLowerCase();
       if (users[key]) {
-        throw new Error('Tên đăng nhập này đã được sử dụng trên thiết bị này.');
+        throw new Error('This username is already in use on this device.');
       }
       const uid = `local_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
       const finalClassroom = role === 'teacher' && !classroomId ? this.generateClassCode() : classroomId;
@@ -1398,7 +1398,7 @@ class FirebaseService {
 
       if (existing) {
         if (existing.password && existing.password !== password) {
-          throw new Error('Sai mật khẩu. Vui lòng thử lại.');
+          throw new Error('Incorrect password. Please try again.');
         }
         this.account = existing;
         this.saveLocalCurrentAccount(existing);

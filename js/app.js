@@ -5,7 +5,7 @@
 
 class AppController {
   constructor() {
-    this.selectedLanguage = localStorage.getItem('rml_language') || localStorage.getItem('rml_ui_language') || (window.I18N ? window.I18N.currentLang : 'vi');
+    this.selectedLanguage = window.I18N?.currentLang || 'en';
     this.currentStudent = localStorage.getItem('rml_student_name') || (this.selectedLanguage === 'vi' ? 'Bé Yêu Toán' : 'Math Explorer');
     this.taskEngine = null;
     this.activeTaskId = null;
@@ -85,6 +85,10 @@ class AppController {
         }
       });
     }
+
+    window.addEventListener('pagehide', (event) => {
+      if (!event.persisted) window.LogEngine?.leaveTask?.();
+    });
 
     // 7. Hash-based router
     window.addEventListener('hashchange', () => this.handleRoute());
@@ -286,6 +290,7 @@ class AppController {
 
   handleRoute() {
     const hash = window.location.hash || '#start';
+    if (!hash.startsWith('#task/')) window.LogEngine?.leaveTask?.();
     const confirmedAccount = window.RMLAuth?.account || window.FirebaseService?.account;
     if (window.RML_AUTH_REQUIRED && !confirmedAccount && hash !== '#start' && hash !== '#welcome') {
       window.location.hash = '#start';
@@ -624,35 +629,8 @@ class AppController {
     this.splashScreen = document.getElementById('splash-screen');
     if (!this.splashScreen) return;
 
-    // Synchronize initial language from stored state without audio blip
-    const savedLang = localStorage.getItem('rml_language') || localStorage.getItem('rml_ui_language') || (window.I18N ? window.I18N.currentLang : 'vi');
-    this.selectSplashLanguage(savedLang, false);
-
-    // Language options: 1 PLAYER (vi) and 2 PLAYERS (en)
-    const langOptions = this.splashScreen.querySelectorAll('.lang-option');
-    langOptions.forEach(opt => {
-      const chooseOption = () => {
-        const lang = opt.getAttribute('data-lang');
-        this.selectSplashLanguage(lang, true);
-      };
-      opt.addEventListener('click', chooseOption);
-      opt.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-          e.preventDefault();
-          this.selectSplashLanguage('vi', true);
-          const viOpt = this.splashScreen.querySelector('.lang-option[data-lang="vi"]');
-          if (viOpt) viOpt.focus();
-        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-          e.preventDefault();
-          this.selectSplashLanguage('en', true);
-          const enOpt = this.splashScreen.querySelector('.lang-option[data-lang="en"]');
-          if (enOpt) enOpt.focus();
-        } else if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          chooseOption();
-        }
-      });
-    });
+    // Initialize the splash copy without playing a selection sound.
+    this.selectSplashLanguage(this.selectedLanguage, false);
 
     // START Button
     const startBtn = document.getElementById('btn-splash-start');
@@ -773,7 +751,7 @@ class AppController {
       nameInput.addEventListener('change', (e) => this.setStudentName(e.target.value));
     }
 
-    // Keyboard navigation (Strictly Arrow Left/Right or A/D to switch language, Enter to start)
+    // Enter starts the lab from the splash screen.
     document.addEventListener('keydown', (e) => {
       if (!this.splashScreen || this.splashScreen.classList.contains('hidden')) return;
 
@@ -786,17 +764,7 @@ class AppController {
         return;
       }
 
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        e.preventDefault();
-        this.selectSplashLanguage('vi', true);
-        const viOpt = this.splashScreen.querySelector('.lang-option[data-lang="vi"]');
-        if (viOpt) viOpt.focus();
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        e.preventDefault();
-        this.selectSplashLanguage('en', true);
-        const enOpt = this.splashScreen.querySelector('.lang-option[data-lang="en"]');
-        if (enOpt) enOpt.focus();
-      } else if (e.key === 'Enter') {
+      if (e.key === 'Enter') {
         e.preventDefault();
         this.completeStartScreen();
       }
@@ -861,7 +829,7 @@ class AppController {
     if (desc) {
       desc.innerHTML = isVi
         ? 'Xin chào nhà thám hiểm nhí! Hãy cùng <strong>Sparky</strong> khám phá thế giới Toán học và Lập trình chuyển động rô-bốt đầy kỳ thú. Hãy chọn ngôn ngữ, nhập tên và sẵn sàng chinh phục các nhiệm vụ nhé!'
-        : 'Hello young explorer! Join <strong>Sparky</strong> to discover the exciting world of Math & Robotics simulation. Choose your language, enter your name, and get ready to conquer fun missions!';
+        : 'Hello young explorer! Join <strong>Sparky</strong> to discover the exciting world of Math & Robotics simulation. Choose a mission and test your plan on the robot track!';
     }
     if (chipMath) chipMath.innerText = isVi ? '📐 Toán chuyển động' : '📐 Motion Math';
     if (chipSim) chipSim.innerText = isVi ? '🤖 Đường chạy thực tế' : '🤖 Live Robot Track';

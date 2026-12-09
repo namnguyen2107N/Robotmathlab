@@ -118,5 +118,15 @@
     "vi": "khác nhau",
     "explain": "Không giống nhau",
     "phonetic": "/ˈdɪfrənt/"
+  },
+  "kilometer": {
+    "vi": "ki-lô-mét",
+    "explain": "Đơn vị đo chiều dài bằng 1.000 mét",
+    "phonetic": "/kɪˈlɑːmɪtər/"
+  },
+  "minute": {
+    "vi": "phút",
+    "explain": "Đơn vị đo thời gian bằng 60 giây",
+    "phonetic": "/ˈmɪnɪt/"
   }
 }

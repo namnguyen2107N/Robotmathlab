@@ -274,6 +274,18 @@ function assertHintLanguage(task, unlockedLevels) {
   window.MathHints.updateLanguage();
 }
 
+function checkIncorrectCalculation(engine, answer) {
+  selectRadio('s2-formula', 'f1');
+  document.getElementById('input-s2-calc').value = String(answer);
+  document.getElementById('btn-submit-step-2').onclick();
+  const event = window.LogEngine.currentSession.events.findLast(entry => entry.code === 'PS5');
+  if (engine.polya.currentStep !== 3 || engine.studentInputs.step2.calcResult !== answer ||
+      event?.data.calculationResult !== answer || event.data.matchesExpected !== false) {
+    throw new Error('An incorrect numeric answer must advance and be recorded accurately');
+  }
+  document.getElementById('btn-back-step-2').onclick();
+}
+
 function runTests() {
   const container = new MockElement('div', 'main-view');
   document.body.appendChild(container);
@@ -318,6 +330,7 @@ function runTests() {
   console.log('✓ Step 1 completed -> Advanced to Step 2');
 
   // Complete Step 2: formula f1 (t = s ÷ v), calc = 6
+  checkIncorrectCalculation(engine, 8);
   selectRadio('s2-formula', 'f1');
   document.getElementById('input-s2-calc').value = '6';
   document.getElementById('btn-submit-step-2').onclick();
@@ -458,6 +471,7 @@ function runTests() {
   console.log('✓ Task 2 Step 1 completed (1.2km = 1200m, 4m/s, target: time in minutes)');
 
   // Step 2: formula f1 (t = 1200 ÷ 4 = 300s = 5min), calc = 300
+  checkIncorrectCalculation(engine2, 240);
   selectRadio('s2-formula', 'f1');
   document.getElementById('input-s2-calc').value = '300';
   document.getElementById('btn-submit-step-2').onclick();
@@ -556,8 +570,8 @@ function runTests() {
   document.getElementById('btn-close-hints').onclick();
 
   // Step 1: 1.5km = 1500m, 5min = 300s, target is SPEED
-  document.getElementById('input-s1-distance_km').value = '1,5';
-  document.getElementById('input-s1-distance_m').value = '1500';
+  document.getElementById('input-s1-distance_km').value = '1.5';
+  document.getElementById('input-s1-distance_m').value = '1,500';
   document.getElementById('input-s1-time_min').value = '5';
   document.getElementById('input-s1-time_s').value = '300';
   selectRadio('s1-target-qty', 'speed');
@@ -566,6 +580,7 @@ function runTests() {
   console.log('✓ Task 3 Step 1 completed: Target quantity is SPEED!');
 
   // Step 2: formula f1 (v = s ÷ t = 1500 ÷ 300 = 5 m/s), calc = 5
+  checkIncorrectCalculation(engine3, 4);
   selectRadio('s2-formula', 'f1');
   document.getElementById('input-s2-calc').value = '5';
   document.getElementById('btn-submit-step-2').onclick();
@@ -574,7 +589,7 @@ function runTests() {
 
   // Step 3: speed must be entered by the learner; time remains fixed at 300s.
   const s3SpeedInput = document.getElementById('param-speed-entry');
-  const s3TimeInput3 = document.getElementById('param-time');
+  const s3TimeInput3 = document.getElementById('param-time-display');
   if (!s3SpeedInput || s3SpeedInput.value !== '' || !document.getElementById('btn-open-track').classList.contains('hidden')) {
     throw new Error('Task 3 must require a blank speed input before opening the track');
   }
@@ -603,6 +618,10 @@ function runTests() {
   // In Step 4: verify math proof includes 1500m and speed calculation
   document.getElementById('btn-check-yes').onclick();
   const completeBtn3 = document.getElementById('btn-complete-mission');
+  const proof = document.getElementById('lookback-subflow').innerHTML.replace(/<[^>]+>/g, ' ');
+  if (!proof.replace(/\s+/g, ' ').includes('s = v × t = 5 m/s × 300 s = 1,500 m = 1.5 km')) {
+    throw new Error('Task 3 must show the English distance calculation with its converted units');
+  }
   if (!completeBtn3) throw new Error('Expected complete mission button on Step 4 in Task 3');
   console.log('✓ Task 3 Step 4 verified with speed formula and completed!');
 

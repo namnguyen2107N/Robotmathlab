@@ -56,6 +56,8 @@ class VocabSupport {
       "move": { "vi": "di chuyển", "explain": "Thay đổi vị trí từ chỗ này sang chỗ khác", "phonetic": "/muːv/" },
       "travel": { "vi": "đi / di chuyển", "explain": "Di chuyển từ nơi này đến nơi khác", "phonetic": "/ˈtrævl/" },
       "reach": { "vi": "đến / tới", "explain": "Đi đến được một vị trí nào đó", "phonetic": "/riːtʃ/" },
+      "kilometer": {"vi": "ki-lô-mét", "explain": "Đơn vị đo chiều dài bằng 1.000 mét", "phonetic": "/kɪˈlɑːmɪtər/"},
+      "minute": {"vi": "phút", "explain": "Đơn vị đo thời gian bằng 60 giây", "phonetic": "/ˈmɪnɪt/"},
       "second": { "vi": "giây", "explain": "Đơn vị đo thời gian (1 phút = 60 giây)", "phonetic": "/ˈsekənd/" },
       "meter": { "vi": "mét", "explain": "Đơn vị đo chiều dài", "phonetic": "/ˈmiːtər/" },
       "formula": { "vi": "công thức", "explain": "Quy tắc tính toán bằng ký hiệu toán học", "phonetic": "/ˈfɔːrmjələ/" },
@@ -325,6 +327,7 @@ class VocabSupport {
       }
     });
 
+    modal.style.display = 'flex';
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
     this.renderDictList('');
@@ -402,6 +405,7 @@ class VocabSupport {
   closeDictionaryModal() {
     const modal = document.getElementById('vocab-dict-modal');
     if (!modal?.classList.contains('active')) return;
+    modal.style.display = 'none';
     modal.classList.remove('active');
     document.body.style.overflow = this.previousBodyOverflow;
     if (this.previousFocus?.isConnected) this.previousFocus.focus({ preventScroll: true });

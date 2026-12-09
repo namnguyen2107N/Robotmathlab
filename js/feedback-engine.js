@@ -18,14 +18,14 @@
     /**
      * Generate diagnostic feedback objects from a session
      */
-    analyzeSession(session, lang = 'vi') {
+    analyzeSession(session, lang = 'en') {
       if (!session) {
         session = window.LogEngine?.currentSession || {
           taskId: 'task1-reach',
           studentName: 'Explorer',
           events: [],
           supportUsage: { vocabLookups: [], mathHints: [] },
-          summary: { totalAttempts: 1, totalTimeSeconds: 45, finalSuccess: true, backwardStepsCount: 0 },
+          summary: { totalAttempts: 0, totalTimeSeconds: 0, finalSuccess: false, backwardStepsCount: 0 },
           stepTimings: {}
         };
       }
@@ -33,14 +33,14 @@
       const isVi = lang === 'vi';
       const events = session.events || [];
       const support = session.supportUsage || { vocabLookups: [], mathHints: [] };
-      const summary = session.summary || { totalAttempts: 1, totalTimeSeconds: 60 };
+      const summary = session.summary || { totalAttempts: 0, totalTimeSeconds: 0 };
 
       // Telemetry Data Extraction
       const vocabWords = Array.from(new Set((support.vocabLookups || []).map(v => v.word)));
       const hintsOpened = support.mathHints || [];
       const maxHintLevel = hintsOpened.length > 0 ? Math.max(...hintsOpened.map(h => h.level || 1)) : 0;
-      const totalAttempts = summary.totalAttempts || 1;
-      const totalTimeSec = summary.totalTimeSeconds || 60;
+      const totalAttempts = summary.totalAttempts ?? 0;
+      const totalTimeSec = summary.totalTimeSeconds ?? 0;
       const backwardSteps = summary.backwardStepsCount || 0;
 
       // Check specific PS milestones
@@ -55,10 +55,10 @@
       const taskId = session.taskId || 'task1-reach';
       // Names are rendered inside the feedback modal HTML; strip tag delimiters
       // so a locally edited name cannot inject markup.
-      const safeStudentName = String(session.studentName || 'Học sinh')
+      const safeStudentName = String(session.studentName || 'Student')
         .replace(/[<>]/g, '')
         .trim()
-        .slice(0, 50) || 'Học sinh';
+        .slice(0, 50) || 'Student';
 
       return {
         // Raw Metrics for Grounding
@@ -87,7 +87,8 @@
           maxHintLevel,
           step1Errors: step1Mistakes.length,
           step2Errors: step2Mistakes.length,
-          ps8FirstAttemptAccurate
+          ps8FirstAttemptAccurate,
+          adjustedPlan: !!ps10Event
         }),
 
         // 2. TEACHER VIEW
@@ -135,7 +136,7 @@
     /**
      * Build Student Feedback
      */
-    buildStudentFeedback({ isVi, taskId, totalAttempts, vocabWords, maxHintLevel, step1Errors, step2Errors, ps8FirstAttemptAccurate }) {
+    buildStudentFeedback({ isVi, taskId, totalAttempts, vocabWords, maxHintLevel, step1Errors, step2Errors, ps8FirstAttemptAccurate, adjustedPlan }) {
       const strengths = [];
       const improvements = [];
 
@@ -174,7 +175,7 @@
             ? 'Quan sát mô phỏng tốt: Em đã đối chiếu vị trí robot dừng với mốc đích.'
             : 'Keen Track Observation: You compared the robot’s stopping point with the destination marker.');
         }
-        strengths.push(isVi
+        if (adjustedPlan) strengths.push(isVi
           ? 'Tư duy điều chỉnh tốt: Em đã xem lại phương án, thử điều chỉnh và kiểm tra kết quả mới.'
           : 'Adaptive Problem Solver: You reviewed the plan, tried an adjustment, and checked the new result.');
       } else if (totalAttempts === 1) {
@@ -483,7 +484,7 @@
       if (!session && window.LogEngine) {
         session = window.LogEngine.currentSession;
       }
-      const lang = window.I18N ? window.I18N.currentLang : 'vi';
+      const lang = window.I18N ? window.I18N.currentLang : 'en';
       const isVi = lang === 'vi';
       const analysis = this.analyzeSession(session, lang);
 
@@ -507,7 +508,7 @@
               </h2>
               <div class="fb-meta-row">
                 <span class="fb-meta-item">🧑‍🎓 <strong>${analysis.metrics.studentName}</strong></span>
-                <span class="fb-meta-item">⏱️ ${analysis.metrics.totalTimeSec}s</span>
+                <span class="fb-meta-item">⏱️ ${analysis.metrics.totalTimeSec} s</span>
                 <span class="fb-meta-item">🔄 ${analysis.metrics.totalAttempts} ${isVi ? 'lần thử' : 'trials'}</span>
                 ${analysis.metrics.vocabWords.length > 0 ? `<span class="fb-meta-item">📖 ${analysis.metrics.vocabWords.length} ${isVi ? 'từ tra cứu' : 'words looked up'}</span>` : ''}
               </div>
@@ -602,7 +603,7 @@
                 </div>
                 <div class="t-stat">
                   <span class="t-label">${isVi ? 'Tổng thời gian' : 'Total Duration'}</span>
-                  <strong class="t-val">${analysis.teacher.totalTimeSec}s</strong>
+                  <strong class="t-val">${analysis.teacher.totalTimeSec} s</strong>
                 </div>
                 <div class="t-stat">
                   <span class="t-label">${isVi ? 'Mức gợi ý cao nhất' : 'Max Hint Level'}</span>

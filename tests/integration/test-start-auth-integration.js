@@ -219,7 +219,7 @@ global.window = {
   location: { hash: '#start', reload: () => {} },
   I18N: {
     isVietnamese: () => global.window.I18N.currentLang === 'vi',
-    currentLang: 'vi',
+    currentLang: 'en',
     setLang: function(l) { this.currentLang = l; }
   },
   RML_FIREBASE_CONFIG: { apiKey: "TEST", databaseURL: "https://test.firebase.io" },
@@ -310,23 +310,10 @@ async function testStartScreenAuth() {
   console.log('✓ Verified: Logout smoothly restores Login & Register forms with School & Class fields');
   console.log('✓ Verified: Only Google social login is active (GitHub removed as requested)');
 
-  // Test 6: In-place language switching without page reload
-  let reloadCalled = false;
-  const originalReload = global.location.reload;
-  global.location.reload = () => { reloadCalled = true; };
-
-  const langBtn = mountEl.querySelector('#rml-auth-lang');
-  assert.ok(langBtn, 'Language button #rml-auth-lang should exist');
-  assert.ok(mountEl.innerHTML.includes('rml-auth-lang-choice active">VIE'), 'VIE should be highlighted when Vietnamese is active');
-  langBtn.click();
-
-  assert.strictEqual(reloadCalled, false, 'Language toggle must NOT trigger location.reload()');
-  assert.strictEqual(global.window.I18N.currentLang, 'en', 'Language should have switched to English in-place');
-  // This minimal I18N mock does not dispatch languageChanged; refresh the gate to inspect its rendered state.
-  await global.window.RMLAuth.refresh();
-  assert.ok(mountEl.innerHTML.includes('rml-auth-lang-choice active">EN'), 'EN should be highlighted when English is active');
-  assert.ok(!mountEl.innerHTML.includes('Firebase Realtime:'), 'Login screen should not show Firebase status');
-  console.log('✓ Verified: Language switches in-place smoothly without page reload');
+  // The auth gate uses the same English interface as the missions.
+  assert.ok(mountEl.innerHTML.includes('Sign in'));
+  assert.ok(!mountEl.innerHTML.includes('id="rml-auth-lang"'));
+  assert.ok(!mountEl.innerHTML.includes('Firebase Realtime:'));
 
   // Test 7: Post-logout Login Modal Overlay & Registration flow
   global.window.RMLAuth.openLoginOverlay('login');

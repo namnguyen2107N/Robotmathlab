@@ -64,7 +64,7 @@ function seededRandom(seed = 42) {
 function formatNumber(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '0';
-  return Number.isInteger(number) ? String(number) : String(Number(number.toFixed(1)));
+  return number.toLocaleString('en-US', { maximumFractionDigits: 1 });
 }
 
 class Simulation3DEngine {
@@ -161,15 +161,21 @@ class Simulation3DEngine {
   setRobots(configs = []) {
     this.model.setRobots(configs);
     this._rebuildRobotViews();
-    this.reset();
+    this.reset(false);
   }
 
   start() {
     if (this.isRunning) return;
-    if (this.isFinished) this.reset();
+    if (this.isFinished) this.reset(false);
     this.isRunning = true;
     this._lastTimestamp = performance.now();
     this._lastRenderTimestamp = 0;
+    if (typeof Telemetry !== 'undefined') {
+      Telemetry.logEvent(null, 'SIMULATION_START', {
+        simTime: this.elapsedSimTime,
+        robots: this.robots.map(r => ({ id: r.id, v: r.velocity }))
+      });
+    }
   }
 
   pause() {
@@ -177,14 +183,14 @@ class Simulation3DEngine {
     this.render();
   }
 
-  reset() {
+  reset(logReset = true) {
     this.isRunning = false;
     this.model.reset();
     this._syncRobotViews(0);
     this._updateCamera(0, true);
     this.render();
     if (this.onTick) this.onTick(this.elapsedSimTime, this.robots);
-    if (typeof Telemetry !== 'undefined') {
+    if (logReset && typeof Telemetry !== 'undefined') {
       Telemetry.logEvent(null, Telemetry.EVENT_TYPES?.SIMULATION_RESET || 'SIMULATION_RESET', {});
     }
   }
@@ -669,7 +675,7 @@ class Simulation3DEngine {
       const isTargetNear = Math.abs(units - this.options.targetDistance) < labelStep * 0.35;
       if (isTargetNear) continue;
       const sprite = this._makeLabelSprite(
-        `${formatNumber(units)}${this.options.unitLabel}`,
+        `${formatNumber(units)} ${this.options.unitLabel}`,
         { color: '#dbeafe', bg: 'rgba(15,23,42,0.72)', border: 'rgba(147,197,253,0.65)' }
       );
       sprite.position.set(-LANE_WIDTH / 2 - 1.65, 1.5, this._zForUnits(units));
@@ -766,7 +772,7 @@ class Simulation3DEngine {
     this.trackGroup.add(groundRing);
 
     const label = this._makeLabelSprite(
-      `${window.I18N?.isVietnamese?.() ? 'ĐÍCH' : 'TARGET'}  ${formatNumber(this.options.targetDistance)}${this.options.unitLabel}`,
+      `${window.I18N?.isVietnamese?.() ? 'ĐÍCH' : 'TARGET'}  ${formatNumber(this.options.targetDistance)} ${this.options.unitLabel}`,
       { color: '#fffbeb', bg: 'rgba(146,64,14,0.92)', border: 'rgba(251,191,36,0.95)', font: '800 52px "Baloo 2", Arial, sans-serif' }
     );
     label.position.set(0, 3.75, z);
@@ -833,7 +839,7 @@ class Simulation3DEngine {
     }
 
     const label = this._makeLabelSprite(
-      `${window.I18N?.isVietnamese?.() ? 'ĐÍCH' : 'TARGET'}  ${formatNumber(this.options.targetDistance)}${this.options.unitLabel}`,
+      `${window.I18N?.isVietnamese?.() ? 'ĐÍCH' : 'TARGET'}  ${formatNumber(this.options.targetDistance)} ${this.options.unitLabel}`,
       { color: '#fffbeb', bg: 'rgba(146,64,14,0.92)', border: 'rgba(251,191,36,0.95)', font: '800 52px "Baloo 2", Arial, sans-serif' }
     );
     label.position.copy(position);

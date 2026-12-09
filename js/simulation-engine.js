@@ -116,13 +116,13 @@ class SimulationEngine {
    */
   setRobots(robotConfigs) {
     this.model.setRobots(robotConfigs);
-    this.reset();
+    this.reset(false);
   }
 
   start() {
     if (this.isRunning) return;
     if (this.isFinished) {
-      this.reset();
+      this.reset(false);
     }
     this.isRunning = true;
     this.lastTimestamp = performance.now(); // Reset timestamp to prevent time jump
@@ -135,25 +135,26 @@ class SimulationEngine {
     this.animationFrameId = requestAnimationFrame(t => this.loop(t));
   }
 
-  pause() {
+  pause(logPause = true) {
+    const wasRunning = this.isRunning;
     this.isRunning = false;
     if (this.animationFrameId) {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
     }
-    if (typeof Telemetry !== 'undefined') {
+    if (logPause && wasRunning && typeof Telemetry !== 'undefined') {
       Telemetry.logEvent(null, Telemetry.EVENT_TYPES?.SIMULATION_PAUSE || 'SIMULATION_PAUSE', {
         simTime: this.elapsedSimTime
       });
     }
   }
 
-  reset() {
-    this.pause();
+  reset(logReset = true) {
+    this.pause(false);
     this.model.reset();
     this.render();
     if (this.onTick) this.onTick(this.elapsedSimTime, this.robots);
-    if (typeof Telemetry !== 'undefined') {
+    if (logReset && typeof Telemetry !== 'undefined') {
       Telemetry.logEvent(null, Telemetry.EVENT_TYPES?.SIMULATION_RESET || 'SIMULATION_RESET', {});
     }
   }
@@ -377,7 +378,7 @@ class SimulationEngine {
 
       // Number Label
       ctx.fillStyle = (u === 0) ? '#4ADE80' : '#F8FAFC';
-      ctx.fillText(`${u}${unitLabel}`, px, rulerY + 20);
+      ctx.fillText(`${u.toLocaleString('en-US')} ${unitLabel}`, px, rulerY + 20);
     }
 
     // Always ensure trackLengthUnits tick is drawn if not a multiple of majorStep
@@ -390,7 +391,7 @@ class SimulationEngine {
       ctx.lineTo(px, rulerY + 7);
       ctx.stroke();
       ctx.fillStyle = '#F8FAFC';
-      ctx.fillText(`${totalUnits}${unitLabel}`, px, rulerY + 20);
+      ctx.fillText(`${totalUnits.toLocaleString('en-US')} ${unitLabel}`, px, rulerY + 20);
     }
   }
 

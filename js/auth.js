@@ -7,8 +7,6 @@
   'use strict';
 
   const overlayId = 'rml-auth-overlay';
-  const langKey = 'rml_language';
-  const langKeyAlt = 'rml_ui_language';
 
   const state = {
     account: null,
@@ -29,13 +27,7 @@
     if (typeof window !== 'undefined' && window.I18N && (window.I18N.currentLang === 'vi' || window.I18N.currentLang === 'en')) {
       return window.I18N.currentLang;
     }
-    try {
-      if (typeof localStorage !== 'undefined') {
-        const stored = localStorage.getItem(langKey) || localStorage.getItem(langKeyAlt);
-        if (stored === 'vi' || stored === 'en') return stored;
-      }
-    } catch (_) {}
-    return 'vi';
+    return 'en';
   }
 
   const TEXT = {
@@ -302,7 +294,7 @@
         <span>${escapeHtml(t.orSocial)}</span>
       </div>
       <div class="rml-social-grid">
-        <button type="button" class="rml-social-btn rml-social-google" data-social="google" title="Đăng nhập với Google">
+        <button type="button" class="rml-social-btn rml-social-google" data-social="google" title="Sign in with Google">
           <svg class="rml-social-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -334,10 +326,10 @@
 
   function showInAppConfirm({
     icon = '🚪',
-    title = 'Xác nhận',
+    title = 'Confirm',
     message = '',
-    acceptLabel = 'Đồng ý',
-    cancelLabel = 'Hủy',
+    acceptLabel = 'Continue',
+    cancelLabel = 'Cancel',
     danger = false
   } = {}) {
     return new Promise((resolve) => {
@@ -405,19 +397,9 @@
     if (!customMount && mount) {
       removeOverlay();
     }
-    const lang = getCurrentLang();
 
     container.innerHTML = `
-      <div class="splash-auth-card rml-auth-card" role="region" aria-label="Đăng nhập hoặc tạo tài khoản Robot Math Lab">
-        <div class="rml-auth-top rml-compact-top">
-          <button type="button" class="rml-auth-lang" id="rml-auth-lang"
-            title="${lang === 'vi' ? 'Đang chọn Tiếng Việt. Bấm để chuyển sang English' : 'English selected. Click to switch to Tiếng Việt'}"
-            aria-label="${lang === 'vi' ? 'Đang chọn Tiếng Việt. Bấm để chuyển sang English' : 'English selected. Click to switch to Tiếng Việt'}">
-            <span class="rml-auth-lang-choice ${lang === 'vi' ? 'active' : ''}">VIE</span>
-            <span class="rml-auth-lang-choice ${lang === 'en' ? 'active' : ''}">EN</span>
-          </button>
-        </div>
-
+      <div class="splash-auth-card rml-auth-card" role="region" aria-label="Sign in to Robot Math Lab or create an account">
         <h2 id="rml-auth-title" class="rml-auth-title sr-only">${escapeHtml(t.title)}</h2>
 
         <div class="rml-auth-tabs" role="tablist" aria-label="Login or register">
@@ -504,7 +486,7 @@
         <!-- Hidden elements to preserve backward-compatibility with test harnesses -->
         <div style="display:none;" aria-hidden="true">
           <button id="btn-splash-start" type="button">START</button>
-          <input type="text" id="splash-student-name" value="Bé Yêu Toán" />
+          <input type="text" id="splash-student-name" value="Math Explorer" />
         </div>
       </div>
 
@@ -519,26 +501,6 @@
       </div>
       `}
     `;
-
-    // Nút chuyển ngôn ngữ (chuyển đổi tại chỗ mượt mà, không reload lại trang)
-    const languageButton = container.querySelector('#rml-auth-lang');
-    if (languageButton) {
-      languageButton.addEventListener('click', () => {
-        const currentLang = getCurrentLang();
-        const next = currentLang === 'vi' ? 'en' : 'vi';
-        if (window.I18N && typeof window.I18N.setLang === 'function') {
-          window.I18N.setLang(next);
-        } else {
-          try {
-            localStorage.setItem(langKey, next);
-            localStorage.setItem(langKeyAlt, next);
-          } catch (_) {}
-          if (typeof window !== 'undefined' && window.dispatchEvent) {
-            window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang: next } }));
-          }
-        }
-      });
-    }
 
     // Chuyển Tab Đăng nhập / Đăng ký
     container.querySelectorAll('[data-tab]').forEach((button) => {
@@ -1007,7 +969,7 @@
 
     modal.innerHTML = `
       <div class="rml-auth-modal-card">
-        <button type="button" class="btn-close-auth-modal" id="btn-close-auth-modal" aria-label="Đóng">✕</button>
+        <button type="button" class="btn-close-auth-modal" id="btn-close-auth-modal" aria-label="Close">✕</button>
         <div id="rml-modal-auth-mount"></div>
       </div>
     `;
@@ -1056,7 +1018,7 @@
     const classroomId = account.classroomId ? escapeHtml(account.classroomId) : '';
 
     mount.innerHTML = `
-      <div class="splash-welcome-card" role="region" aria-label="Hồ sơ tài khoản">
+      <div class="splash-welcome-card" role="region" aria-label="Account profile">
         <div class="splash-welcome-header">
           <div class="splash-welcome-avatar" aria-hidden="true">${roleIcon}</div>
           <div class="splash-welcome-info">
@@ -1076,25 +1038,11 @@
         <!-- Big Tactile 3D START Action Button -->
         <div class="signboard-btn-wrap">
           <button id="btn-splash-start" class="btn-start grand-start-btn animate-arcade-pulse" type="button"
-            aria-label="Bắt đầu học tập — START">
+            aria-label="Start learning">
             <span class="start-arrow-l">▶</span>
             <span class="start-btn-text">START</span>
             <span class="start-arrow-r">◀</span>
           </button>
-        </div>
-
-        <!-- Language Selection Menu -->
-        <div class="splash-lang-select grand-lang-select" role="radiogroup" aria-label="Chọn ngôn ngữ giao diện">
-          <div class="lang-option ${lang === 'vi' ? 'active' : ''}" data-lang="vi" role="radio" aria-checked="${lang === 'vi'}" tabindex="0">
-            <span class="lang-arrow">▶</span>
-            <span class="lang-flag">VIE</span>
-            <span class="lang-text">TIẾNG VIỆT</span>
-          </div>
-          <div class="lang-option ${lang === 'en' ? 'active' : ''}" data-lang="en" role="radio" aria-checked="${lang === 'en'}" tabindex="0">
-            <span class="lang-arrow">▶</span>
-            <span class="lang-flag">EN</span>
-            <span class="lang-text">ENGLISH</span>
-          </div>
         </div>
 
         <!-- Hidden input for name compatibility -->
@@ -1127,17 +1075,6 @@
       switchBtn.addEventListener('click', onLogoutClick);
     }
 
-    // Gắn sự kiện chọn ngôn ngữ
-    mount.querySelectorAll('.lang-option').forEach((opt) => {
-      opt.addEventListener('click', () => {
-        const nextLang = opt.getAttribute('data-lang');
-        if (window.App && typeof window.App.selectSplashLanguage === 'function') {
-          window.App.selectSplashLanguage(nextLang, true);
-        } else if (window.I18N) {
-          window.I18N.setLang(nextLang);
-        }
-      });
-    });
   }
 
   function installAccountUI() {

@@ -156,7 +156,7 @@ class TeacherDashboardController {
       <div id="teacher-student-modal" class="modal-backdrop" style="display: none;">
         <div class="modal-dialog" style="max-width: 680px;">
           <div class="modal-header">
-            <h3 class="modal-title" id="teacher-modal-student-name">🧑‍🎓 Chi tiết học sinh</h3>
+            <h3 class="modal-title" id="teacher-modal-student-name">🧑‍🎓 Student details</h3>
             <button type="button" class="btn-close-modal" id="btn-close-teacher-modal">✖</button>
           </div>
           <div class="modal-body student-detail-body" id="teacher-student-modal-body">
@@ -258,7 +258,7 @@ class TeacherDashboardController {
 
     if (elTopStudent) {
       if (topStudent && Number(topStudent.totalScore) > 0) {
-        elTopStudent.innerText = `🥇 ${topStudent.displayName} (${topStudent.totalScore}đ)`;
+        elTopStudent.innerText = `🥇 ${topStudent.displayName} (${topStudent.totalScore} pts)`;
       } else if (topStudent) {
         elTopStudent.innerText = `🥇 ${topStudent.displayName}`;
       } else {
@@ -364,7 +364,7 @@ class TeacherDashboardController {
       sessionsHtml = sessions.map(sess => {
         const isSuccess = sess.summary?.finalSuccess;
         const timeSec = sess.summary?.totalTimeSeconds || 0;
-        const attempts = sess.summary?.totalAttempts || 1;
+        const attempts = sess.summary?.totalAttempts ?? 0;
         const dateStr = sess.startedAt ? new Date(sess.startedAt).toLocaleString(isVi ? 'vi-VN' : 'en-US') : '';
 
         return `
@@ -374,7 +374,7 @@ class TeacherDashboardController {
                 ${isSuccess ? '✅' : '⏳'} ${this.escapeHtml(sess.taskTitle || sess.taskId)}
               </div>
               <div class="session-task-meta">
-                📅 ${dateStr} &bull; ⏱️ ${timeSec}s &bull; 🔄 ${attempts} ${isVi ? 'lần thử' : 'attempts'}
+                📅 ${dateStr} &bull; ⏱️ ${timeSec} s &bull; 🔄 ${attempts} ${isVi ? 'lần thử' : 'attempts'}
               </div>
             </div>
             <div>

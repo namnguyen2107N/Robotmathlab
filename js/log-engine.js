@@ -32,6 +32,7 @@ class LogEngine {
    * Start a new tracking session for a student and task
    */
   startSession(studentName = 'Student', taskId = 'task1', taskTitle = 'Task') {
+    this.leaveTask();
     const sessionId = `sess_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`;
     const accountId = window.RMLAuth?.account?.id || window.RMLAuth?.account?.uid || null;
     this.currentSession = {
@@ -78,6 +79,17 @@ class LogEngine {
     return this.currentSession;
   }
 
+  leaveTask() {
+    const session = this.currentSession;
+    if (!session) return;
+    if (!session.completedAt) {
+      session.endedAt = new Date().toISOString();
+      session.summary.totalTimeSeconds = Math.round((Date.parse(session.endedAt) - Date.parse(session.startedAt)) / 1000);
+      this.saveSession();
+    }
+    this.currentSession = null;
+  }
+
   /**
    * Track transition between Polya steps and accumulate active duration
    */
@@ -116,10 +128,7 @@ class LogEngine {
    * @param {object} data Event payload
    */
   logEvent(code, label, data = {}) {
-    if (!this.currentSession) {
-      console.warn('LogEngine: No active session. Creating fallback session.');
-      this.startSession('Student', 'general', 'General Session');
-    }
+    if (!this.currentSession || (this.currentSession.completedAt && code !== 'SESSION_COMPLETED')) return;
 
     const event = {
       id: `evt_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
@@ -134,11 +143,9 @@ class LogEngine {
     this.currentSession.events.push(event);
 
     // Update specific summary metrics
+    if (code === 'PS6') this.currentSession.summary.totalAttempts++;
     if (code === 'PS7' || code === 'PS11') {
-      this.currentSession.summary.totalAttempts++;
-      if (data.success || data.meetsRequirement) {
-        this.currentSession.summary.finalSuccess = true;
-      }
+      this.currentSession.summary.finalSuccess = Boolean(data.success || data.meetsRequirement);
     }
 
     this.saveSession();
@@ -150,7 +157,7 @@ class LogEngine {
    * Log vocabulary lookup (Support usage)
    */
   logVocabLookup(word, data = {}) {
-    if (!this.currentSession) return;
+    if (!this.currentSession || this.currentSession.completedAt) return;
     const item = {
       word,
       vi: data.vi || '',
@@ -165,7 +172,7 @@ class LogEngine {
    * Log tiered hint request (Support usage)
    */
   logMathHint(level, hintData = {}) {
-    if (!this.currentSession) return;
+    if (!this.currentSession || this.currentSession.completedAt) return;
     const item = {
       level,
       step: this.currentSession.currentStep,
@@ -180,7 +187,7 @@ class LogEngine {
    * Complete current task session
    */
   completeSession(finalSuccess = true) {
-    if (!this.currentSession) return;
+    if (!this.currentSession || this.currentSession.completedAt) return;
     const now = Date.now();
 
     // Close timing for active step
@@ -191,7 +198,7 @@ class LogEngine {
       this.currentSession.stepTimings[currentStep].enteredAt = null;
     }
 
-    this.currentSession.completedAt = new Date().toISOString();
+    this.currentSession.completedAt = new Date(now).toISOString();
     this.currentSession.summary.finalSuccess = finalSuccess;
     this.currentSession.summary.totalTimeSeconds = Math.round(
       (now - new Date(this.currentSession.startedAt).getTime()) / 1000
@@ -356,7 +363,7 @@ class LogEngine {
     sessions.sort((a, b) => new Date(b.startedAt || 0) - new Date(a.startedAt || 0));
 
     if (!sessions.some(session => session.sessionId === this.selectedJournalSessionId)) {
-      this.selectedJournalSessionId = this.currentSession?.sessionId || sessions[0]?.sessionId || null;
+      this.selectedJournalSessionId = sessions[0]?.sessionId || null;
     }
     const selected = sessions.find(session => session.sessionId === this.selectedJournalSessionId) || null;
 
@@ -367,10 +374,19 @@ class LogEngine {
         : (isVi ? 'Chưa có thời gian' : 'Time unavailable');
     };
     const formatElapsed = (value) => {
-      const seconds = Math.max(0, Math.floor((Number(value) || 0) / 1000));
+      const seconds = Math.max(0, Math.round((Number(value) || 0) / 1000));
       const minutes = Math.floor(seconds / 60);
       const remainingSeconds = seconds % 60;
       return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`;
+    };
+    const sessionDurationMs = (session) => {
+      if (!session) return 0;
+      if (session.completedAt || session.endedAt) {
+        return Date.parse(session.completedAt || session.endedAt) - Date.parse(session.startedAt);
+      }
+      if (session.sessionId === this.currentSession?.sessionId) return Date.now() - Date.parse(session.startedAt);
+      // Legacy unfinished sessions only provide evidence up to their last event.
+      return session.events?.at(-1)?.relativeTimeMs ?? (session.summary?.totalTimeSeconds || 0) * 1000;
     };
     const taskTitle = (session) => {
       const titles = {
@@ -392,6 +408,7 @@ class LogEngine {
       TASK_REFLECTION: 'Ghi lại suy ngẫm', PS8_RESPONSE: 'Trả lời kiểm tra kết quả',
       JOURNAL_VIEWED: 'Mở nhật ký học tập'
     } : {
+      SIMULATION_START: 'Robot started', SIMULATION_RESET: 'Simulation reset', SIMULATION_PAUSE: 'Simulation paused',
       SESSION_STARTED: 'Mission started', SESSION_COMPLETED: 'Mission completed', STEP_TRANSITION: 'Progress updated',
       STEP1_MISMATCH: 'Checked problem data', STEP2_MISTAKE: 'Tried another formula or calculation',
       INPUT_VALIDATION_FAILED: 'Missing or invalid input', PS1: 'Identified given data',
@@ -399,7 +416,7 @@ class LogEngine {
       PS4: 'Selected a formula', PS5: 'Calculated a plan', PS6: 'Set robot parameters',
       PS7: 'Observed simulation result', PS8: 'Checked the result', PS9: 'Identified a discrepancy',
       PS10: 'Adjusted the plan', PS11: 'Reran and verified',
-      HINT_REQUESTED: 'Opened a hint', VOCAB_LOOKUP: 'Looked up vocabulary',
+      HINT_OPENED: 'Opened Hint', HINT_REQUESTED: 'Unlocked a hint', VOCAB_LOOKUP: 'Looked up vocabulary',
       TASK_REFLECTION: 'Added a reflection', PS8_RESPONSE: 'Answered the result check',
       JOURNAL_VIEWED: 'Opened the learning journal'
     };
@@ -416,7 +433,7 @@ class LogEngine {
           <span class="journal-session-copy">
             <strong>${escapeHtml(taskTitle(session))}</strong>
             <span>${escapeHtml(formatDate(session.startedAt))}</span>
-            <small>${attempts} ${isVi ? 'lần chạy' : 'runs'} · ${eventList.length && active ? eventList.length : (session.events?.length || 0)} ${isVi ? 'hoạt động' : 'events'}</small>
+            <small>${attempts} ${isVi ? 'lần chạy' : 'runs'} · ${session.events?.length || 0} ${isVi ? 'hoạt động' : 'events'} · ${formatElapsed(sessionDurationMs(session))}</small>
           </span>
         </button>
       `;
@@ -458,21 +475,14 @@ class LogEngine {
       `;
     }).join('') : '';
 
-    const savedElapsed = Number(selected?.summary?.totalTimeSeconds);
-    const startedAtMs = selected ? new Date(selected.startedAt).getTime() : NaN;
-    const elapsed = selected
-      ? Math.max(0, Number.isFinite(savedElapsed) && (savedElapsed > 0 || selected.completedAt)
-        ? savedElapsed
-        : (Number.isFinite(startedAtMs) ? Math.round((Date.now() - startedAtMs) / 1000) : 0))
-      : 0;
-    const elapsedLabel = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
+    const elapsedLabel = formatElapsed(sessionDurationMs(selected));
 
     modal.innerHTML = `
       <section class="learning-journal-card" role="dialog" aria-modal="true" aria-labelledby="learning-journal-title">
         <header class="learning-journal-header">
           <div>
             <span class="journal-eyebrow">${isVi ? 'HÀNH TRÌNH HỌC TẬP' : 'LEARNING JOURNEY'}</span>
-            <h2 id="learning-journal-title">📒 ${isVi ? 'Nhật ký tương tác' : 'Activity journal'}</h2>
+            <h2 id="learning-journal-title">📒 ${isVi ? 'Nhật ký tương tác' : 'Activity Journal'}</h2>
             <p>${isVi ? 'Xem lại hoạt động làm bài, lần chạy robot và gợi ý đã sử dụng.' : 'Review your activity, robot runs, and support used.'}</p>
           </div>
           <button type="button" class="btn-close-modal" data-journal-action="close" aria-label="${isVi ? 'Đóng nhật ký' : 'Close journal'}">✕</button>

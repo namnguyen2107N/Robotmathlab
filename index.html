@@ -49,7 +49,7 @@
   <header class="app-header" id="app-header">
     <div class="header-container">
       <!-- Brand Logo -->
-      <a href="#hub" class="brand-link" id="brand-home-link" title="Missions Hub / Trang chủ chọn bài">
+      <a href="#hub" class="brand-link" id="brand-home-link" title="Missions Hub">
         <div class="brand-icon-cute animate-bounce-gentle">🤖</div>
         <div>
           <div class="brand-name">Robot Math Lab ✨</div>
@@ -59,17 +59,9 @@
 
       <!-- Header Tools: Language Switcher, Student Tag, Sound, Settings -->
       <div class="header-tools header-tools--compact" role="toolbar" aria-label="Quick tools">
-        <!-- Language Switcher Pill -->
-        <div class="header-lang-pill" id="header-lang-pill" title="Language / Ngôn ngữ ">
-          <button type="button" class="btn-lang-tab active" id="btn-lang-en" title="English"
-            aria-label="Switch to English">EN</button>
-          <button type="button" class="btn-lang-tab" id="btn-lang-vi" title=" Tiếng Việt"
-            aria-label="Chuyển sang Tiếng Việt">VIE</button>
-        </div>
-
         <!-- Compact Student Badge (Clickable to open profile/settings - shown when logged in) -->
         <button type="button" class="header-student-tag header-student-tag--compact" id="header-student-tag"
-          title="Học sinh / Student Profile & Settings" aria-label="Student Profile & Settings" aria-haspopup="dialog" style="display: none;">
+          title="Student Profile & Settings" aria-label="Student Profile & Settings" aria-haspopup="dialog" style="display: none;">
           <span class="student-avatar-icon">🧑‍🎓</span>
           <span id="header-student-name">Math Explorer</span>
         </button>
@@ -88,30 +80,30 @@
 
         <!-- Journal shortcut on the home toolbar -->
         <button type="button" class="btn-header-journal" id="btn-header-journal" style="display: none;">
-          📒 Journal
+          📒 Activity Journal
         </button>
 
         <!-- Leaderboard Shortcut -->
-        <a href="#ranking" class="btn-header-ranking" id="btn-header-ranking" title="Bảng xếp hạng / Leaderboard"
+        <a href="#ranking" class="btn-header-ranking" id="btn-header-ranking" title="Leaderboard"
           aria-label="Leaderboard">
           <span aria-hidden="true">🏆</span><span id="header-ranking-text">Leaderboard</span>
         </a>
 
         <!-- Teacher Dashboard Shortcut (Visible for teachers) -->
-        <a href="#teacher" class="btn-header-icon" id="btn-header-teacher" title="Bảng điều khiển Giáo viên / Teacher Dashboard"
+        <a href="#teacher" class="btn-header-icon" id="btn-header-teacher" title="Teacher Dashboard"
           aria-label="Teacher Dashboard" style="display: none;">
           <span>👨‍🏫</span>
         </a>
 
         <!-- Sound Toggle (Icon-only) -->
-        <button type="button" class="btn-header-icon" id="btn-toggle-sound" title="Sound / Âm thanh"
+        <button type="button" class="btn-header-icon" id="btn-toggle-sound" title="Sound"
           aria-label="Toggle Sound">
           <span id="sound-icon">🔊</span>
         </button>
 
-        <!-- Settings Icon Button (Thu gọn "Màn hình & Cài đặt" lên đầu trang) -->
+        <!-- Settings Icon Button (Thu gọn "Màn hình & Settings" lên đầu trang) -->
         <button type="button" class="btn-header-icon btn-icon-settings" id="btn-toggle-settings"
-          title="Cài đặt & Thông tin / Settings" aria-label="Cài đặt & Thông tin" aria-haspopup="dialog"
+          title="Settings" aria-label="Settings" aria-haspopup="dialog"
           aria-expanded="false">
           <span id="settings-icon">⚙️</span>
         </button>
@@ -123,7 +115,7 @@
        RETRO PIXEL ART HERO ARCADE STAGE (MERGED UNIFIED START & HUB)
        ========================================================================= -->
   <div id="splash-screen" class="splash-screen" role="region"
-    aria-label="Màn hình khởi động và trung tâm học tập Robot Math Lab">
+    aria-label="Robot Math Lab start screen">
     <div class="splash-content">
 
       <!-- Background Scene Layers: Cheerful Sky, Golden Sun, Clouds, Flying Rocket, Math Bubbles & Floating Symbols -->
@@ -192,7 +184,7 @@
         <!-- Top Status Bar: Logout tool only (shown when logged in) -->
         <div class="splash-top-bar">
           <div class="splash-top-tools">
-            <button type="button" class="btn-splash-tool btn-splash-logout" id="btn-splash-logout" title="Đăng xuất / Sign Out" style="display: none;">
+            <button type="button" class="btn-splash-tool btn-splash-logout" id="btn-splash-logout" title="Sign Out" style="display: none;">
               <span id="splash-logout-icon">🚪</span>
             </button>
           </div>
@@ -201,7 +193,7 @@
         <!-- Robot Mascot Sparky Peaking Behind the Signboard -->
         <div class="splash-robot-wrapper">
           <div class="splash-robot grand-robot" id="splash-robot"
-            title="Robot Sparky! Bấm để xem vũ điệu chiến thắng 🚀">
+            title="Meet Sparky 🚀">
             <div class="pixel-robot-antenna">
               <span class="antenna-bulb animate-pixel-glow">💡</span>
               <span class="antenna-wave wave-1"></span>
@@ -239,22 +231,22 @@
           <!-- Welcome Dialogue Board (Opens when Sparky mascot is clicked) -->
           <div class="splash-welcome-board hidden" id="splash-welcome-board" role="dialog" aria-modal="false" aria-labelledby="welcome-board-title">
             <div class="welcome-board-header">
-              <span class="welcome-badge" id="welcome-badge-text">LỜI CHÀO TỪ SPARKY</span>
-              <button type="button" class="btn-close-welcome" id="btn-close-splash-welcome" aria-label="Đóng lời chào">✕</button>
+              <span class="welcome-badge" id="welcome-badge-text">A MESSAGE FROM SPARKY</span>
+              <button type="button" class="btn-close-welcome" id="btn-close-splash-welcome" aria-label="Close welcome message">✕</button>
             </div>
-            <h2 class="welcome-title" id="welcome-board-title">CHÀO MỪNG BẠN ĐẾN VỚI ROBOT MATH LAB! 🚀✨</h2>
+            <h2 class="welcome-title" id="welcome-board-title">WELCOME TO ROBOT MATH LAB! 🚀✨</h2>
             <p class="welcome-desc" id="welcome-board-desc">
-              Xin chào nhà thám hiểm nhí! Hãy cùng <strong>Sparky</strong> khám phá thế giới Toán học và Lập trình chuyển động rô-bốt đầy kỳ thú. Hãy chọn ngôn ngữ, nhập tên và sẵn sàng chinh phục các nhiệm vụ nhé!
+              Join <strong>Sparky</strong> to explore motion, solve math problems, and test your plans on the robot track.
             </p>
             <div class="welcome-chips">
-              <span class="welcome-chip" id="chip-math-text">📐 Toán chuyển động</span>
-              <span class="welcome-chip" id="chip-sim-text">🤖 Đường chạy thực tế</span>
-              <span class="welcome-chip" id="chip-stem-text">🏆 Chiến binh STEM</span>
+              <span class="welcome-chip" id="chip-math-text">📐 Motion math</span>
+              <span class="welcome-chip" id="chip-sim-text">🤖 Robot track</span>
+              <span class="welcome-chip" id="chip-stem-text">🏆 STEM explorer</span>
             </div>
             <div class="welcome-footer">
-              <span class="welcome-tip" id="welcome-tip-text">💡 Nhấn <strong>START</strong> để bắt đầu ngay!</span>
+              <span class="welcome-tip" id="welcome-tip-text">💡 Press <strong>START</strong> to begin!</span>
               <button type="button" class="btn-welcome-explore" id="btn-welcome-explore">
-                <span id="welcome-action-text">Khám phá ngay</span> ➔
+                <span id="welcome-action-text">Explore now</span> ➔
               </button>
             </div>
           </div>
@@ -290,38 +282,24 @@
               <!-- Big Tactile 3D START Action Button -->
               <div class="signboard-btn-wrap">
                 <button id="btn-splash-start" class="btn-start grand-start-btn animate-arcade-pulse" type="button"
-                  aria-label="Bắt đầu học tập — START">
+                  aria-label="Start learning">
                   <span class="start-arrow-l">▶</span>
                   <span class="start-btn-text">START</span>
                   <span class="start-arrow-r">◀</span>
                 </button>
               </div>
 
-              <!-- Language Selection Menu -->
-              <div class="splash-lang-select grand-lang-select" role="radiogroup" aria-label="Chọn ngôn ngữ giao diện">
-                <div class="lang-option active" data-lang="vi" role="radio" aria-checked="true" tabindex="0">
-                  <span class="lang-arrow">▶</span>
-                  <span class="lang-flag">VIE</span>
-                  <span class="lang-text">TIẾNG VIỆT</span>
-                </div>
-                <div class="lang-option" data-lang="en" role="radio" aria-checked="false" tabindex="0">
-                  <span class="lang-arrow">▶</span>
-                  <span class="lang-flag">EN</span>
-                  <span class="lang-text">ENGLISH</span>
-                </div>
-              </div>
-
               <!-- Player / Student Name Input -->
               <div class="splash-player-name-wrap grand-name-wrap">
-                <label for="splash-student-name" class="name-label" id="splash-name-label">🧑‍🎓 TÊN Bé</label>
+                <label for="splash-student-name" class="name-label" id="splash-name-label">🧑‍🎓 Student name</label>
                 <input type="text" id="splash-student-name" class="pixel-name-input grand-name-input" maxlength="20"
-                  placeholder="Nhập tên của bé..." value="Bé Yêu Toán" />
+                  placeholder="Enter your name..." value="Math Explorer" />
               </div>
             </div>
 
             <!-- Arcade Footer Instructions & Credits -->
             <div class="splash-arcade-footer grand-footer" id="splash-footer-hints">
-              <span class="key-hint">© 2026 TRƯỜNG ĐẠI HỌC SƯ PHẠM HÀ NỘI</span>
+              <span class="key-hint">Robot Math Lab © 2026 – Hanoi National University of Education</span>
             </div>
 
           </div>
@@ -339,7 +317,7 @@
   <!-- Cute Floating Mascot Companion: Robot Sparky -->
   <div class="sparky-mascot-container" id="sparky-container" role="complementary" aria-label="Robot companion Sparky">
     <div class="sparky-speech-bubble" id="sparky-bubble" title="Drag to move Sparky anywhere! 🤖">
-      Hi! I'm Sparky the Robot 🤖 Choose your language and click Start to explore! ✨
+      Hi! I'm Sparky the Robot 🤖 Click Start to explore! ✨
     </div>
     <div class="sparky-bot-avatar" id="sparky-avatar" title="Click for cheer or drag to move Sparky! 🤖" tabindex="0">
       <div class="sparky-antenna">💡</div>
@@ -360,10 +338,10 @@
     <div class="modal-card settings-modal-card">
       <div class="modal-header settings-modal-header">
         <div>
-          <div class="modal-title" id="settings-modal-title">⚙️ Cài đặt</div>
-          <div class="modal-subtitle" id="settings-modal-subtitle">Tên hiển thị, ngôn ngữ và âm thanh</div>
+          <div class="modal-title" id="settings-modal-title">⚙️ Settings</div>
+          <div class="modal-subtitle" id="settings-modal-subtitle">Display name and sound settings</div>
         </div>
-        <button type="button" class="btn-modal-close" id="btn-close-settings" aria-label="Đóng cài đặt">✕</button>
+        <button type="button" class="btn-modal-close" id="btn-close-settings" aria-label="Close settings">✕</button>
       </div>
 
       <div class="settings-modal-body">
@@ -372,45 +350,30 @@
           <div class="settings-label-wrap">
             <span class="settings-icon-bubble">🧑‍🎓</span>
             <div>
-              <label for="settings-input-name" class="settings-label" id="lbl-settings-name">Tên của bé:</label>
-              <div class="settings-hint" id="hint-settings-name">Dùng để chào em trong ứng dụng</div>
+              <label for="settings-input-name" class="settings-label" id="lbl-settings-name">Student name</label>
+              <div class="settings-hint" id="hint-settings-name">Used to greet you in the app</div>
             </div>
           </div>
           <div class="settings-input-wrap">
             <input type="text" id="settings-input-name" class="settings-text-input" maxlength="50"
-              placeholder="Nhập tên bé..." />
-            <button type="button" class="btn-settings-save-name" id="btn-save-settings-name">Lưu</button>
+              placeholder="Enter your name..." />
+            <button type="button" class="btn-settings-save-name" id="btn-save-settings-name">Save</button>
           </div>
         </div>
         <div class="settings-name-error" id="settings-name-error" role="alert" hidden></div>
-
-        <!-- Language Switch Option -->
-        <div class="settings-row">
-          <div class="settings-label-wrap">
-            <span class="settings-icon-bubble">🌐</span>
-            <div>
-              <span class="settings-label" id="lbl-settings-lang">Ngôn ngữ </span>
-              <div class="settings-hint" id="hint-settings-lang">Tiếng Việt hoặc English</div>
-            </div>
-          </div>
-          <div class="header-lang-pill settings-lang-pill">
-            <button type="button" class="btn-lang-tab" id="btn-settings-lang-en">EN</button>
-            <button type="button" class="btn-lang-tab" id="btn-settings-lang-vi">VIE</button>
-          </div>
-        </div>
 
         <!-- Sound FX Option -->
         <div class="settings-row">
           <div class="settings-label-wrap">
             <span class="settings-icon-bubble">🔊</span>
             <div>
-              <span class="settings-label" id="lbl-settings-sound">Hiệu ứng âm thanh:</span>
-              <div class="settings-hint" id="hint-settings-sound">Âm thanh vui nhộn khi thao tác và hoàn thành bài</div>
+              <span class="settings-label" id="lbl-settings-sound">Sound effects</span>
+              <div class="settings-hint" id="hint-settings-sound">Play sounds during activities</div>
             </div>
           </div>
           <button type="button" class="btn-settings-action-pill" id="btn-settings-sound-toggle">
             <span id="settings-sound-status-icon">🔊</span>
-            <span id="settings-sound-status-text">Bật âm thanh</span>
+            <span id="settings-sound-status-text">Sound on</span>
           </button>
         </div>
 
@@ -419,20 +382,20 @@
           <div class="settings-label-wrap">
             <span class="settings-icon-bubble">⛶</span>
             <div>
-              <span class="settings-label" id="lbl-settings-fs"> Toàn màn hình:</span>
-              <div class="settings-hint" id="hint-settings-fs">Mở rộng </div>
+              <span class="settings-label" id="lbl-settings-fs"> Fullscreen:</span>
+              <div class="settings-hint" id="hint-settings-fs">Expand the learning area </div>
             </div>
           </div>
           <button type="button" class="btn-settings-action-pill btn-settings-fs-pill" id="btn-settings-fs-toggle">
             <span id="settings-fs-status-icon">⛶</span>
-            <span id="settings-fs-status-text">Toàn màn hình</span>
+            <span id="settings-fs-status-text">Fullscreen</span>
           </button>
         </div>
       </div>
 
       <div class="modal-footer settings-modal-footer">
         <button type="button" class="btn-start-task" id="btn-settings-done" style="width: 100%;">
-          Xong & Tiếp tục học ✨
+          Done ✨
         </button>
       </div>
     </div>
@@ -442,10 +405,7 @@
   <footer class="app-footer" id="app-footer">
     <div class="footer-container">
       <div class="footer-copy">
-        <strong>Robot Math Lab</strong> &copy; 2026 &bull; Hanoi National University of Education
-      </div>
-      <div class="footer-tech">
-        <strong>Project</strong> &bull; Trường Đại học Sư phạm Hà Nội
+        <strong>Robot Math Lab</strong> &copy; 2026 – Hanoi National University of Education
       </div>
     </div>
   </footer>
@@ -473,7 +433,7 @@
   <script src="js/tasks/task2-fix.js?v=20261208f"></script>
   <script src="js/tasks/task3-new.js?v=20261208b"></script>
   <script src="js/feedback-engine.js"></script>
-  <script src="js/task-engine.js?v=20261208d"></script>
+  <script src="js/task-engine.js?v=20261209b"></script>
   <script src="js/ranking.js"></script>
   <script src="js/teacher-dashboard.js"></script>
   <script src="js/sparky-mascot.js"></script>
@@ -489,11 +449,11 @@
       <div class="rml-confirm-icon-wrap" id="rml-confirm-icon-wrap">
         <span class="rml-confirm-icon" id="rml-confirm-icon">🚪</span>
       </div>
-      <h3 class="rml-confirm-title" id="rml-confirm-title">Xác nhận</h3>
-      <p class="rml-confirm-message" id="rml-confirm-message">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+      <h3 class="rml-confirm-title" id="rml-confirm-title">Confirm</h3>
+      <p class="rml-confirm-message" id="rml-confirm-message">Do you want to continue?</p>
       <div class="rml-confirm-actions" id="rml-confirm-actions">
-        <button type="button" class="rml-confirm-btn rml-confirm-btn-cancel" id="btn-rml-confirm-cancel">✕ Hủy</button>
-        <button type="button" class="rml-confirm-btn rml-confirm-btn-accept" id="btn-rml-confirm-accept">Xác nhận</button>
+        <button type="button" class="rml-confirm-btn rml-confirm-btn-cancel" id="btn-rml-confirm-cancel">✕ Cancel</button>
+        <button type="button" class="rml-confirm-btn rml-confirm-btn-accept" id="btn-rml-confirm-accept">Confirm</button>
       </div>
     </div>
   </div>
@@ -501,7 +461,7 @@
   <!-- In-Website Floating Toast Notification -->
   <div id="rml-toast" class="rml-toast" role="status" aria-live="polite" style="display: none;">
     <span class="rml-toast-icon" id="rml-toast-icon">✨</span>
-    <span class="rml-toast-text" id="rml-toast-text">Thông báo</span>
+    <span class="rml-toast-text" id="rml-toast-text">Notification</span>
   </div>
 </body>
 

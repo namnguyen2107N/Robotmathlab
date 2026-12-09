@@ -62,7 +62,7 @@ async function runTests() {
     });
     assert.fail('Should reject duplicate username');
   } catch (err) {
-    assert.ok(err.message.includes('đã được sử dụng'), 'Should return username taken message');
+    assert.ok(err.message.includes('already in use'), 'Should return username taken message');
     console.log('✓ Duplicate username rejected successfully');
   }
 
@@ -75,7 +75,7 @@ async function runTests() {
     });
     assert.fail('Should reject short password');
   } catch (err) {
-    assert.ok(err.message.includes('6 ký tự'), 'Should reject password under 6 characters');
+    assert.ok(err.message.includes('6 characters'), 'Should reject password under 6 characters');
     console.log('✓ Short password rejected successfully');
   }
 
@@ -96,7 +96,7 @@ async function runTests() {
     });
     assert.fail('Should reject incorrect password');
   } catch (err) {
-    assert.ok(err.message.includes('Sai mật khẩu'), 'Should reject wrong password');
+    assert.ok(err.message.includes('Incorrect password'), 'Should reject wrong password');
     console.log('✓ Incorrect password rejected successfully');
   }
 

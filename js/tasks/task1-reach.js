@@ -37,9 +37,9 @@ window.Task1Reach = {
     targetQuestionEn: 'What quantity do you need to find?',
     targetQuestionVi: 'Đại lượng nào cần phải tìm?',
     targetOptions: [
-      { id: 'speed', label: 'Speed (vận tốc)', correct: false },
-      { id: 'time', label: 'Time (thời gian)', correct: true },
-      { id: 'distance', label: 'Distance (quãng đường)', correct: false }
+      { id: 'speed', label: 'Speed', correct: false },
+      { id: 'time', label: 'Time', correct: true },
+      { id: 'distance', label: 'Distance', correct: false }
     ]
   },
 
@@ -70,22 +70,22 @@ window.Task1Reach = {
 
   // Step 4: Look Back
   step4: {
-    checkQuestionEn: 'Did the robot reach the exact 42m destination?',
+    checkQuestionEn: 'Did the robot reach the exact 42 m destination?',
     checkQuestionVi: 'Rô-bốt có đến đúng vạch đích 42 m không?',
     discrepancyQuestionEn: 'Compare the actual distance and target distance:',
     discrepancyQuestionVi: 'So sánh quãng đường thực tế và quãng đường yêu cầu:',
     discrepancyOptions: [
-      { id: 'reached', label: 'Robot reached 42m exactly', correctForSuccess: true },
-      { id: 'too_short', label: 'Robot stopped before 42m (Too short)', correctForShort: true },
-      { id: 'too_far', label: 'Robot went past 42m (Too far)', correctForFar: true }
+      { id: 'reached', label: 'Robot reached 42 m exactly', correctForSuccess: true },
+      { id: 'too_short', label: 'Robot stopped before 42 m (Too short)', correctForShort: true },
+      { id: 'too_far', label: 'Robot went past 42 m (Too far)', correctForFar: true }
     ],
     reflectionPromptEn: 'How does checking with the simulation help you verify your mathematical calculation (t = 42 ÷ 7 = 6 seconds)?',
     reflectionPromptVi: 'Việc kiểm tra bằng mô phỏng đường chạy giúp em xác nhận kết quả tính toán t = 42 ÷ 7 = 6 giây như thế nào?',
-    getMathProof: (inputs, isVi) => {
+    getMathProof: (inputs) => {
       const v = inputs.step3?.speed !== undefined ? inputs.step3.speed : 7;
       const t = inputs.step3?.time !== undefined ? inputs.step3.time : 6;
       const s = Number((v * t).toFixed(1));
-      return `<strong>s = v × t</strong> = ${v} m/s × ${t} s = <strong>${s} m</strong> &nbsp; (t = 42 ÷ 7 = 6 s)`;
+      return `<strong>s = v × t</strong> = ${v} m/s × ${t} s = <strong>${s.toLocaleString('en-US')} m</strong> &nbsp; (t = 42 ÷ 7 = 6 s)`;
     }
   },
 
@@ -93,20 +93,20 @@ window.Task1Reach = {
   hints: [
     {
       level: 1,
-      title: 'Tư duy về ý nghĩa vận tốc',
-      en: 'Speed = 7 m/s means every 1 second, the robot moves 7 meters. In 2 seconds it moves 14m, in 3 seconds 21m. How many seconds for 42m?',
+      title: 'Understanding speed',
+      en: 'Speed = 7 m/s means every 1 second, the robot moves 7 meters. In 2 seconds it moves 14 m, in 3 seconds 21 m. How many seconds for 42 m?',
       vi: 'Vận tốc 7 m/s nghĩa là cứ mỗi 1 giây rô-bốt đi được 7 mét. Sau 2 giây đi được 14m, sau 3 giây đi được 21m... Vậy cần bao nhiêu giây để đi hết 42m?'
     },
     {
       level: 2,
-      title: 'Mối quan hệ và công thức',
+      title: 'Choosing a formula',
       en: 'To find Time when you know Distance and Speed, use: Time = Distance ÷ Speed (t = s ÷ v).',
       vi: 'Để tìm Thời gian khi đã biết Quãng đường và Vận tốc, dùng công thức: Thời gian = Quãng đường ÷ Vận tốc (t = s ÷ v).'
     },
     {
       level: 3,
-      title: 'Phép tính chi tiết',
-      en: 'Divide 42 by 7: 42 ÷ 7 = 6 seconds. The robot needs 6 seconds to reach the 42m destination.',
+      title: 'Calculating the time',
+      en: 'Divide 42 by 7: 42 ÷ 7 = 6 seconds. The robot needs 6 seconds to reach the 42 m destination.',
       vi: 'Lấy 42 chia cho 7: 42 ÷ 7 = 6 giây. Rô-bốt cần chạy trong 6 giây để đến đúng vạch đích 42m.'
     }
   ]

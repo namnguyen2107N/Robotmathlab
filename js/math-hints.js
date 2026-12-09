@@ -62,6 +62,7 @@ class MathHints {
    * Open the Hints Modal
    */
   openModal() {
+    window.LogEngine?.logEvent?.('HINT_OPENED', 'Opened Hint');
     if (window.SoundFX) window.SoundFX.playPop();
     let modal = document.getElementById('math-hints-modal');
     const t = (k, p) => window.I18N ? window.I18N.t(k, p) : k;

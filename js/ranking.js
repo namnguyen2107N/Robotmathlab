@@ -62,13 +62,13 @@ class RankingController {
             🌟 ${isVi ? 'Tổng Điểm' : 'Overall'}
           </button>
           <button type="button" class="btn-rank-tab ${category === 'task1-reach' ? 'active' : ''}" data-cat="task1-reach">
-            🎯 ${isVi ? 'Bài 1: Đến Đích' : 'Task 1: Reach'}
+            🎯 ${isVi ? 'Bài 1: Đến Đích' : 'Task 1: Reach the Goal'}
           </button>
           <button type="button" class="btn-rank-tab ${category === 'task2-fix' ? 'active' : ''}" data-cat="task2-fix">
-            🔧 ${isVi ? 'Bài 2: Bất Ngờ' : 'Task 2: Fix'}
+            🔧 ${isVi ? 'Bài 2: Bất Ngờ' : 'Task 2: The Unexpected Journey'}
           </button>
           <button type="button" class="btn-rank-tab ${category === 'task3-new' ? 'active' : ''}" data-cat="task3-new">
-            ⏱️ ${isVi ? 'Bài 3: Đúng Giờ' : 'Task 3: On-Time'}
+            ⏱️ ${isVi ? 'Bài 3: Đúng Giờ' : 'Task 3: The On-Time Challenge'}
           </button>
         </div>
 
@@ -150,7 +150,7 @@ class RankingController {
         <div class="podium-card podium-silver">
           <div class="podium-rank-badge">🥈</div>
           <div class="podium-avatar">${getAvatar(1)}</div>
-          <div class="podium-name">${this.escapeHtml(top2.displayName || 'Bé')}</div>
+          <div class="podium-name">${this.escapeHtml(top2.displayName || 'Student')}</div>
           <div class="podium-score-pill">⭐ ${getScoreDisplay(top2)}</div>
         </div>
       `;
@@ -162,7 +162,7 @@ class RankingController {
         <div class="podium-card podium-gold">
           <div class="podium-rank-badge">🥇</div>
           <div class="podium-avatar">${getAvatar(0)}</div>
-          <div class="podium-name">${this.escapeHtml(top1.displayName || 'Bé')}</div>
+          <div class="podium-name">${this.escapeHtml(top1.displayName || 'Student')}</div>
           <div class="podium-score-pill">👑 ${getScoreDisplay(top1)}</div>
         </div>
       `;
@@ -174,7 +174,7 @@ class RankingController {
         <div class="podium-card podium-bronze">
           <div class="podium-rank-badge">🥉</div>
           <div class="podium-avatar">${getAvatar(2)}</div>
-          <div class="podium-name">${this.escapeHtml(top3.displayName || 'Bé')}</div>
+          <div class="podium-name">${this.escapeHtml(top3.displayName || 'Student')}</div>
           <div class="podium-score-pill">⭐ ${getScoreDisplay(top3)}</div>
         </div>
       `;
@@ -204,7 +204,7 @@ class RankingController {
               <div class="ranking-student-info">
                 <span class="ranking-row-avatar">${getAvatar(rankNum - 1)}</span>
                 <span class="ranking-row-name">
-                  ${this.escapeHtml(item.displayName || 'Học sinh')}
+                  ${this.escapeHtml(item.displayName || 'Student')}
                   ${isCurrent ? `<span class="ranking-row-you-tag">${isVi ? 'Bạn' : 'You'}</span>` : ''}
                 </span>
               </div>

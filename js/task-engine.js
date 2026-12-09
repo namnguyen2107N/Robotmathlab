@@ -34,35 +34,24 @@ class TaskEngine {
     }[char]));
   }
 
-  getEnglishChoiceLabel(label) {
-    const vietnameseChars = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
-    return String(label || '')
-      .replace(/\s*\(([^)]*)\)/g, (match, text) => vietnameseChars.test(text) ? '' : match)
-      .trim();
+  parseQuantity(value) {
+    const raw = String(value ?? '').trim();
+    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw)) return Number(raw.replace(/,/g, ''));
+    return raw ? Number(raw.replace(',', '.')) : NaN;
+  }
+
+  readSimulationParameters() {
+    const read = (id) => {
+      const field = document.getElementById(id + '-entry') || document.getElementById(id);
+      const value = this.parseQuantity(field?.value);
+      return Number.isFinite(value) && value > 0 ? value : NaN;
+    };
+    return { speed: read('param-speed'), time: read('param-time') };
   }
 
   openTrackFromStep3() {
     const t = (key, params) => window.I18N ? window.I18N.t(key, params) : key;
-    const speedEntry = document.getElementById('param-speed-entry');
-    const timeEntry = document.getElementById('param-time-entry');
-    const speedInput = document.getElementById('param-speed');
-    const timeInput = document.getElementById('param-time');
-    const parsePositiveParameter = rawValue => {
-      const raw = String(rawValue ?? '').trim().replace(',', '.');
-      if (!raw) return NaN;
-      const value = Number(raw);
-      return Number.isFinite(value) && value > 0 ? value : NaN;
-    };
-    const readParameter = (entry, internalInput, fallback) => {
-      const rawEntry = String(entry?.value ?? '').trim();
-      if (rawEntry) return parsePositiveParameter(rawEntry);
-      const internalValue = String(internalInput?.value ?? '').trim();
-      return parsePositiveParameter(internalValue || fallback);
-    };
-    const speed = speedEntry
-      ? parsePositiveParameter(speedEntry.value)
-      : readParameter(speedEntry, speedInput, this.studentInputs.step3.speed);
-    const time = readParameter(timeEntry, timeInput, this.studentInputs.step3.time);
+    const { speed, time } = this.readSimulationParameters();
 
     if (!Number.isFinite(speed) || !Number.isFinite(time)) {
       if (window.LogEngine) {
@@ -100,9 +89,10 @@ class TaskEngine {
       return;
     }
 
+    if (!this.lastRunResult) return;
     if (this.trackReturnContext === 'step4') {
-      const isSuccess = Math.abs(speed * time - this.taskConfig.targetDistance) < 0.01;
-      if (isSuccess) this.studentInputs.step4.checkResult = 'yes';
+      const isSuccess = this.lastRunResult.isMatch;
+      this.studentInputs.step4.checkResult = isSuccess ? 'yes' : undefined;
       this.closeTrackView();
       this.renderStep(4);
       return;
@@ -204,9 +194,9 @@ class TaskEngine {
       const speedEl = document.getElementById('disp-speed');
       const timeEl = document.getElementById('disp-time');
       const elapsed = Number.isFinite(elapsedSeconds) ? elapsedSeconds : this.sim.elapsedSimTime;
-      if (distEl) distEl.innerText = `${bot.position.toFixed(1)} ${task.unit}`;
-      if (speedEl) speedEl.innerText = `${bot.velocity.toFixed(1)} ${task.speedUnit}`;
-      if (timeEl) timeEl.innerText = `${elapsed.toFixed(1)} ${task.timeUnit}`;
+      if (distEl) distEl.innerText = `${bot.position.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${task.unit}`;
+      if (speedEl) speedEl.innerText = `${bot.velocity.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${task.speedUnit}`;
+      if (timeEl) timeEl.innerText = `${elapsed.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${task.timeUnit}`;
     };
 
     this.sim.onFatal = () => {
@@ -340,7 +330,7 @@ class TaskEngine {
               <span class="track-progress-pill" id="track-progress-pill">${t('track_progress_badge')}</span>
             </div>
             <div class="track-target-pill" id="track-target-pill">
-              🏁 ${t('sim_target_label')} <strong>${task.targetDistance} ${task.unit}</strong>
+              🏁 ${t('sim_target_label')} <strong>${task.targetDistance.toLocaleString('en-US')} ${task.unit}</strong>
             </div>
           </div>
 
@@ -383,8 +373,8 @@ class TaskEngine {
                 <span>${t('track_loading_3d')}</span>
               </div>
               <!-- Target destination flag overlay (2D fallback) -->
-              <div class="track-destination-flag" id="destination-flag" title="Destination: ${task.targetDistance}${task.unit}">
-                🏁 ${task.targetDistance}${task.unit}
+              <div class="track-destination-flag" id="destination-flag" title="Destination: ${task.targetDistance.toLocaleString('en-US')} ${task.unit}">
+                🏁 ${task.targetDistance.toLocaleString('en-US')} ${task.unit}
               </div>
             </div>
 
@@ -396,11 +386,11 @@ class TaskEngine {
               </div>
               <div class="readout-item">
                 <span class="readout-label" id="lbl-disp-time">${t('sim_time_label')}</span>
-                <span class="readout-value" id="disp-time">0.0 ${task.timeUnit}</span>
+                <span class="readout-value" id="disp-time">0 ${task.timeUnit}</span>
               </div>
               <div class="readout-item readout-highlight">
                 <span class="readout-label" id="lbl-disp-dist">${t('sim_dist_label')}</span>
-                <span class="readout-value" id="disp-dist">0.0 ${task.unit}</span>
+                <span class="readout-value" id="disp-dist">0 ${task.unit}</span>
               </div>
             </div>
 
@@ -494,7 +484,6 @@ class TaskEngine {
     const trackRerunBtn = document.getElementById('btn-track-rerun');
     if (trackRerunBtn) {
       trackRerunBtn.onclick = () => {
-        if (this.sim) this.sim.reset();
         this.executeSimulationRun();
       };
     }
@@ -655,17 +644,17 @@ class TaskEngine {
 
     const speedDisp = document.getElementById('disp-speed');
     if (speedDisp) {
-      speedDisp.innerText = hasValidParameters ? `${speed.toFixed(1)} ${task.speedUnit}` : `-- ${task.speedUnit}`;
+      speedDisp.innerText = hasValidParameters ? `${speed.toLocaleString('en-US', { maximumSignificantDigits: 15 })} ${task.speedUnit}` : `-- ${task.speedUnit}`;
     }
 
     // Target pill
     const targetPill = document.getElementById('track-target-pill');
-    if (targetPill) targetPill.innerHTML = `🏁 ${t('sim_target_label')} <strong>${task.targetDistance} ${task.unit}</strong>`;
+    if (targetPill) targetPill.innerHTML = `🏁 ${t('sim_target_label')} <strong>${task.targetDistance.toLocaleString('en-US')} ${task.unit}</strong>`;
 
     // Destination flag (2D fallback only; 3D renders its own beacon)
     const flagEl = document.getElementById('destination-flag');
     if (flagEl) {
-      flagEl.innerHTML = `🏁 ${task.targetDistance}${task.unit}`;
+      flagEl.innerHTML = `🏁 ${task.targetDistance.toLocaleString('en-US')} ${task.unit}`;
       flagEl.style.display = this.sim?.is3D ? 'none' : '';
     }
 
@@ -681,8 +670,8 @@ class TaskEngine {
     } else {
       const timeDisp = document.getElementById('disp-time');
       const distDisp = document.getElementById('disp-dist');
-      if (timeDisp) timeDisp.innerText = `0.0 ${task.timeUnit}`;
-      if (distDisp) distDisp.innerText = `0.0 ${task.unit}`;
+      if (timeDisp) timeDisp.innerText = `0 ${task.timeUnit}`;
+      if (distDisp) distDisp.innerText = `0 ${task.unit}`;
 
       if (runBtn) {
         runBtn.disabled = !hasValidParameters;
@@ -690,14 +679,7 @@ class TaskEngine {
         runBtn.classList.remove('hidden');
       }
       if (rerunBtn) rerunBtn.classList.add('hidden');
-      if (contBtn) {
-        if (this.trackReturnContext === 'step4' && this.polya && this.polya.stepCompleted[3] && hasValidParameters) {
-          contBtn.classList.remove('hidden');
-          contBtn.innerText = t('track_btn_continue_step4');
-        } else {
-          contBtn.classList.add('hidden');
-        }
-      }
+      if (contBtn) contBtn.classList.add('hidden');
       if (statusBox) {
         statusBox.classList.remove('is-error');
         statusBox.innerText = hasValidParameters ? t('track_status_ready') : t('s3_val_error');
@@ -724,9 +706,9 @@ class TaskEngine {
     const speedDisp = document.getElementById('disp-speed');
     const timeDisp = document.getElementById('disp-time');
     const distDisp = document.getElementById('disp-dist');
-    if (speedDisp) speedDisp.innerText = `${Number(speed).toFixed(1)} ${task.speedUnit}`;
-    if (timeDisp) timeDisp.innerText = `${Number(time).toFixed(1)} ${task.timeUnit}`;
-    if (distDisp) distDisp.innerText = `${Number(finalDist).toFixed(1)} ${task.unit}`;
+    if (speedDisp) speedDisp.innerText = `${Number(speed).toLocaleString('en-US', { maximumSignificantDigits: 15 })} ${task.speedUnit}`;
+    if (timeDisp) timeDisp.innerText = `${Number(time).toLocaleString('en-US', { maximumSignificantDigits: 15 })} ${task.timeUnit}`;
+    if (distDisp) distDisp.innerText = `${Number(finalDist).toLocaleString('en-US', { maximumSignificantDigits: 15 })} ${task.unit}`;
 
     const statusBox = document.getElementById('sim-status-box');
     if (statusBox) {
@@ -1043,7 +1025,7 @@ class TaskEngine {
             ${s1.targetOptions.map(opt => `
               <label class="radio-card ${this.studentInputs.step1.targetQty === opt.id ? 'selected' : ''}">
                 <input type="radio" name="s1-target-qty" value="${opt.id}" ${this.studentInputs.step1.targetQty === opt.id ? 'checked' : ''} />
-                <span>${isVi ? opt.label : this.getEnglishChoiceLabel(opt.label)}</span>
+                <span>${opt.label}</span>
               </label>
             `).join('')}
           </div>
@@ -1083,7 +1065,7 @@ class TaskEngine {
 
     s1.fields.forEach(f => {
       const raw = document.getElementById(`input-s1-${f.key}`)?.value || '';
-      const val = parseFloat(String(raw).trim().replace(',', '.'));
+      const val = this.parseQuantity(raw);
       if (isNaN(val)) allFilled = false;
       enteredData[f.key] = val;
     });
@@ -1222,14 +1204,14 @@ class TaskEngine {
 
     const formulaId = document.querySelector('input[name="s2-formula"]:checked')?.value;
     const rawCalc = document.getElementById('input-s2-calc')?.value || '';
-    const calcVal = parseFloat(String(rawCalc).trim().replace(',', '.'));
+    const calcVal = this.parseQuantity(rawCalc);
 
-    if (!formulaId || isNaN(calcVal)) {
+    if (!formulaId || !Number.isFinite(calcVal)) {
       if (window.LogEngine) {
         window.LogEngine.logEvent('INPUT_VALIDATION_FAILED', 'Step 2 submission missing required answers', {
           step: 2,
           missingFormula: !formulaId,
-          missingCalculation: isNaN(calcVal)
+          missingCalculation: !Number.isFinite(calcVal)
         });
       }
       errorBox.innerText = t('s2_error_missing');
@@ -1241,19 +1223,19 @@ class TaskEngine {
     const formulaCorrect = !!selectedFormula?.correct;
     const calcCorrect = Math.abs(calcVal - s2.expectedResult) < 0.001;
 
-    if (!formulaCorrect || !calcCorrect) {
-      if (window.LogEngine) {
-        window.LogEngine.logEvent('STEP2_MISTAKE', 'Formula or calculation mismatch', {
-          formulaId,
-          formulaCorrect,
-          calcVal,
-          expectedResult: s2.expectedResult
-        });
-      }
+    if ((!formulaCorrect || !calcCorrect) && window.LogEngine) {
+      window.LogEngine.logEvent('STEP2_MISTAKE', 'Formula or calculation mismatch', {
+        formulaId,
+        formulaCorrect,
+        calcVal,
+        expectedResult: s2.expectedResult
+      });
+    }
+    if (!formulaCorrect) {
       if (window.SoundFX) window.SoundFX.playOops();
       errorBox.innerHTML = window.I18N && window.I18N.isVietnamese()
         ? '💡 Công thức hoặc kết quả tính toán chưa chính xác. Hãy xem kỹ mối liên hệ giữa các đại lượng hoặc bấm nút 💡 Gợi ý để được hỗ trợ nhé!'
-        : '💡 The chosen formula or calculation is not yet correct. Please check your math or click 💡 Hint for assistance!';
+        : '💡 Check the formula you selected, or open Hint for help.';
       errorBox.classList.remove('hidden');
       return;
     }
@@ -1283,7 +1265,7 @@ class TaskEngine {
       window.LogEngine.logEvent('PS5', 'Initial mathematical plan and calculation', {
         calculationResult: calcVal,
         expectedResult: s2.expectedResult,
-        matchesExpected: true
+        matchesExpected: calcCorrect
       });
     }
 
@@ -1355,10 +1337,10 @@ class TaskEngine {
             </label>
             ${s3.canEditTime ? `
               <input type="hidden" id="param-time" value="${internalTime}" />
-              <input type="number" step="any" id="param-time-entry" class="input-field" value="${s3.targetParam === 'time' ? '' : internalTime}" placeholder="${t('s3_param_placeholder')}" />
+              <input type="number" step="any" id="param-time-entry" class="input-field" value="${internalTime}" placeholder="${t('s3_param_placeholder')}" />
             ` : `
               <input type="hidden" id="param-time" value="${prefilledTime}" />
-              <input type="number" step="any" id="param-time-display" class="input-field" value="" readonly aria-label="${t('s3_time_locked')}" style="background:#f1f5f9; cursor:not-allowed;" />
+              <input type="number" step="any" id="param-time-display" class="input-field" value="${prefilledTime}" readonly aria-label="${t('s3_time_locked')}" style="background:#f1f5f9; cursor:not-allowed;" />
               ${s3.noteEn ? `<small class="text-muted">${isVi && s3.noteVi ? s3.noteVi : s3.noteEn}</small>` : ''}
             `}
           </div>
@@ -1391,29 +1373,10 @@ class TaskEngine {
     const openTrackBtn = document.getElementById('btn-open-track');
     if (openTrackBtn) openTrackBtn.onclick = () => this.openTrackFromStep3();
 
-    const resolveParameter = (entry, internalInput, storedValue, fallbackValue) => {
-      const raw = String(entry?.value ?? '').trim();
-      const candidate = raw || String(internalInput?.value ?? '').trim() || storedValue || fallbackValue;
-      const parsed = Number(String(candidate ?? '').trim().replace(',', '.'));
-      return Number.isFinite(parsed) && parsed > 0 ? parsed : NaN;
-    };
     const syncOpenTrackButton = () => {
       const errorBox = document.getElementById('s3-error-box');
       if (errorBox) errorBox.classList.add('hidden');
-      const speedEntry = document.getElementById('param-speed-entry');
-      const speed = resolveParameter(
-        speedEntry,
-        document.getElementById('param-speed'),
-        speedEntry ? undefined : this.studentInputs.step3.speed,
-        speedEntry ? undefined : (s3.defaultSpeed ?? task.robotSpeed)
-      );
-      const timeEntry = document.getElementById('param-time-entry');
-      const time = resolveParameter(
-        timeEntry,
-        document.getElementById('param-time'),
-        this.studentInputs.step3.time,
-        timeEntry ? undefined : (s3.defaultTime ?? task.correctTime)
-      );
+      const { speed, time } = this.readSimulationParameters();
       if (openTrackBtn) openTrackBtn.classList.toggle('hidden', !Number.isFinite(speed) || !Number.isFinite(time));
     };
 
@@ -1479,6 +1442,7 @@ class TaskEngine {
       return;
     }
 
+    this.studentInputs.step4.checkResult = undefined;
     this.attemptCount++;
     this.lastRunResult = null;
     this.studentInputs.step3 = { speed, time };
@@ -1487,9 +1451,9 @@ class TaskEngine {
     const speedDisp = document.getElementById('disp-speed');
     const timeDisp = document.getElementById('disp-time');
     const distDisp = document.getElementById('disp-dist');
-    if (speedDisp) speedDisp.innerText = `${speed.toFixed(1)} ${task.speedUnit}`;
-    if (timeDisp) timeDisp.innerText = `0.0 ${task.timeUnit}`;
-    if (distDisp) distDisp.innerText = `0.0 ${task.unit}`;
+    if (speedDisp) speedDisp.innerText = `${speed.toLocaleString('en-US', { maximumSignificantDigits: 15 })} ${task.speedUnit}`;
+    if (timeDisp) timeDisp.innerText = `0 ${task.timeUnit}`;
+    if (distDisp) distDisp.innerText = `0 ${task.unit}`;
 
     // Disable run button while running
     const runBtn = document.getElementById('btn-track-run-robot');
@@ -1506,9 +1470,9 @@ class TaskEngine {
     if (statusBox) {
       statusBox.classList.remove('is-error');
       statusBox.innerText = t('track_status_running', {
-        speed: speed.toFixed(1),
+        speed: speed.toLocaleString('en-US', { maximumSignificantDigits: 15 }),
         speedUnit: task.speedUnit,
-        time: time.toFixed(1),
+        time: time.toLocaleString('en-US', { maximumSignificantDigits: 15 }),
         timeUnit: task.timeUnit
       });
     }
@@ -1528,7 +1492,7 @@ class TaskEngine {
     }
 
     // Configure simulation robot
-    this.sim.reset();
+    this.sim.reset(false);
     const bot = this.sim.robots[0];
     if (bot) {
       bot.velocity = speed;
@@ -1537,10 +1501,10 @@ class TaskEngine {
 
     // Robot finish handler (set before start to avoid a first-frame race)
     this.sim.onFinish = () => {
-      const finalDist = Number((speed * time).toFixed(1));
+      const finalDist = Number((speed * time).toPrecision(15));
       const targetDist = task.targetDistance;
-      const discrepancy = Number((finalDist - targetDist).toFixed(1));
-      const isMatch = Math.abs(discrepancy) < 0.01;
+      const discrepancy = finalDist - targetDist;
+      const isMatch = discrepancy === 0;
 
       this.lastRunResult = {
         speed,
@@ -1566,7 +1530,7 @@ class TaskEngine {
 
       // Log PS7 (Execution Result)
       if (window.LogEngine) {
-        window.LogEngine.logEvent('PS7', 'Execution observation result', {
+        window.LogEngine.logEvent(this.trackReturnContext === 'step4' ? 'PS11' : 'PS7', 'Execution observation result', {
           attempt: this.attemptCount,
           actualDistance: finalDist,
           targetDistance: targetDist,
@@ -1589,11 +1553,9 @@ class TaskEngine {
     const t = (k, p) => window.I18N ? window.I18N.t(k, p) : k;
     const isVi = window.I18N ? window.I18N.isVietnamese() : false;
 
-    const speed = this.studentInputs.step3.speed;
-    const time = this.studentInputs.step3.time;
-    const hasValidParameters = Number.isFinite(speed) && speed > 0 && Number.isFinite(time) && time > 0;
-    const lastDist = hasValidParameters ? Number((speed * time).toFixed(1)) : 0;
-    const isSuccess = hasValidParameters && Math.abs(lastDist - task.targetDistance) < 0.01;
+    const hasValidParameters = !!this.lastRunResult;
+    const lastDist = this.lastRunResult?.finalDist;
+    const isSuccess = this.lastRunResult?.isMatch;
 
     container.innerHTML = `
       <div class="step-view animate-fade-in">
@@ -1650,6 +1612,8 @@ class TaskEngine {
         document.getElementById('btn-check-yes')?.classList.remove('selected');
         document.getElementById('btn-check-no')?.classList.remove('selected');
         const subflow = document.getElementById('lookback-subflow');
+        this.studentInputs.step4.checkResult = undefined;
+        document.getElementById('step-4-finish-action').innerHTML = '';
         if (subflow) {
           subflow.innerHTML = `
             <div class="observation-hint-box animate-fade-in">
@@ -1669,25 +1633,25 @@ class TaskEngine {
       } else {
         // Robot actually reached destination
         if (window.LogEngine) {
-          const actualSpeed = this.studentInputs.step3.speed;
-          const actualTime = this.studentInputs.step3.time;
           window.LogEngine.logEvent('PS8_RESPONSE', 'Student marked a successful run as not reaching the target', {
             response: 'no',
             accurate: false,
-            actualDistance: Number((actualSpeed * actualTime).toFixed(1)),
+            actualDistance: lastDist,
             targetDistance: task.targetDistance
           });
         }
         document.getElementById('btn-check-yes')?.classList.remove('selected');
         document.getElementById('btn-check-no')?.classList.remove('selected');
         const subflow = document.getElementById('lookback-subflow');
+        this.studentInputs.step4.checkResult = undefined;
+        document.getElementById('step-4-finish-action').innerHTML = '';
         const isVi = window.I18N ? window.I18N.isVietnamese() : false;
         if (subflow) {
           subflow.innerHTML = `
             <div class="observation-hint-box animate-fade-in">
               <span class="obs-icon">🧐</span>
               <div>
-                <strong>${isVi ? `Thước đo trên đường chạy cho thấy robot đã dừng đúng mốc ${task.targetDistance}m rồi đó! Hãy kiểm tra lại nhé!` : `The track ruler shows the robot landed right on the ${task.targetDistance}m marker! Please verify again!`}</strong>
+                <strong>${isVi ? `Thước đo trên đường chạy cho thấy robot đã dừng đúng mốc ${task.targetDistance.toLocaleString('en-US')} m rồi đó! Hãy kiểm tra lại nhé!` : `The track ruler shows the robot landed right on the ${task.targetDistance.toLocaleString('en-US')} m marker! Please verify again!`}</strong>
               </div>
             </div>
           `;
@@ -1714,9 +1678,7 @@ class TaskEngine {
 
   handlePS8Choice(choice, isRepaint = false) {
     const t = (k, p) => window.I18N ? window.I18N.t(k, p) : k;
-    const observedSpeed = this.studentInputs.step3.speed;
-    const observedTime = this.studentInputs.step3.time;
-    if (!Number.isFinite(observedSpeed) || observedSpeed <= 0 || !Number.isFinite(observedTime) || observedTime <= 0) {
+    if (!this.lastRunResult) {
       const errorBox = document.getElementById('s4-error-box');
       if (errorBox) {
         errorBox.innerText = t('s3_val_error');
@@ -1728,9 +1690,9 @@ class TaskEngine {
     if (errorBox) errorBox.classList.add('hidden');
 
     this.studentInputs.step4.checkResult = choice;
-    const observedDistance = Number((observedSpeed * observedTime).toFixed(1));
+    const observedDistance = this.lastRunResult.finalDist;
     const targetDistance = this.taskConfig.targetDistance;
-    const reachedTarget = Math.abs(observedDistance - targetDistance) < 0.01;
+    const reachedTarget = this.lastRunResult.isMatch;
 
     document.getElementById('btn-check-yes')?.classList.toggle('selected', choice === 'yes');
     document.getElementById('btn-check-no')?.classList.toggle('selected', choice === 'no');
@@ -1749,7 +1711,7 @@ class TaskEngine {
     const finishAction = document.getElementById('step-4-finish-action');
     const s4 = this.taskConfig.step4;
 
-    if (choice === 'yes') {
+    if (choice === 'yes' && reachedTarget) {
       const isVi = window.I18N ? window.I18N.isVietnamese() : false;
       const mathProofHtml = s4.getMathProof
         ? s4.getMathProof(this.studentInputs, isVi)
@@ -1793,8 +1755,8 @@ class TaskEngine {
         const refl = document.getElementById('input-reflection')?.value || '';
         this.studentInputs.step4.reflection = refl;
 
-        if (window.LogEngine) {
-          window.LogEngine.logEvent('TASK_REFLECTION', 'Student reflection submitted', { reflection: refl });
+        if (window.LogEngine && !window.LogEngine.currentSession?.completedAt) {
+          if (refl.trim()) window.LogEngine.logEvent('TASK_REFLECTION', 'Student reflection submitted', { reflection: refl });
           window.LogEngine.completeSession(true);
         }
 
@@ -1818,7 +1780,7 @@ class TaskEngine {
           <div class="debug-step-item">
             <span class="step-sub-badge">🔍</span>
             <label class="field-label">
-              <strong>${s4.discrepancyQuestionEn}</strong>
+              <strong>Observe · ${s4.discrepancyQuestionEn}</strong>
               ${isVi ? `<div class="text-muted small">${s4.discrepancyQuestionVi}</div>` : ''}
             </label>
             <div class="options-radio-group">
@@ -1834,7 +1796,7 @@ class TaskEngine {
           <div class="debug-step-item">
             <span class="step-sub-badge">⚙️</span>
             <label class="field-label">
-              <strong>${s4.diagnosisQuestionEn || 'Plan Adjustment'}</strong>
+              <strong>Analyze · ${s4.diagnosisQuestionEn || 'What needs to change?'}</strong>
               ${isVi ? `<div class="text-muted small">${s4.diagnosisQuestionVi || 'Điều chỉnh phương án:'}</div>` : ''}
             </label>
             ${s4.diagnosisOptions ? `
@@ -1850,19 +1812,19 @@ class TaskEngine {
 
             ${s4.adjustmentQuestionEn ? `
               <div class="adjustment-prompt" style="margin-top: 1rem; margin-bottom: 0.5rem;">
-                <strong>${s4.adjustmentQuestionEn}</strong>
+                <strong>Adjust · ${s4.adjustmentQuestionEn}</strong>
                 ${isVi ? `<div class="text-muted small">${s4.adjustmentQuestionVi}</div>` : ''}
               </div>
             ` : ''}
 
             <div class="revision-input-row">
               <label for="input-revised-time">
-                <strong>${s4.revisionPromptEn || 'New Time value for robot:'}</strong>
+                <strong>${s4.revisionPromptEn || (this.taskConfig.step3.targetParam === 'speed' ? 'Adjusted speed:' : 'Adjusted time:')}</strong>
                 ${isVi && s4.revisionPromptVi ? `<div class="text-muted small">${s4.revisionPromptVi}</div>` : ''}
               </label>
               <div class="input-with-unit">
                 <input type="text" inputmode="decimal" id="input-revised-time" class="input-field" placeholder="" value="${this.studentInputs.step4.revisedTime || ''}" />
-                <span class="unit-tag">${this.taskConfig.timeUnit}</span>
+                <span class="unit-tag">${this.taskConfig.step3.targetParam === 'speed' ? this.taskConfig.speedUnit : this.taskConfig.timeUnit}</span>
               </div>
             </div>
           </div>
@@ -1900,7 +1862,7 @@ class TaskEngine {
     const discId = document.querySelector('input[name="ps9-disc"]:checked')?.value;
     const diagId = document.querySelector('input[name="ps10-diag"]:checked')?.value;
     const rawRevised = (document.getElementById('input-revised-time')?.value || '').trim();
-    const revisedVal = rawRevised ? Number(rawRevised.replace(',', '.')) : NaN;
+    const revisedVal = this.parseQuantity(rawRevised);
 
     if (!Number.isFinite(revisedVal) || revisedVal <= 0) {
       const errorBox = document.getElementById('s4-error-box');
@@ -1910,7 +1872,7 @@ class TaskEngine {
       }
       return;
     }
-    if (!discId || !diagId) {
+    if (!discId || (this.taskConfig.step4.diagnosisOptions && !diagId)) {
       const errorBox = document.getElementById('s4-error-box');
       if (errorBox) {
         errorBox.innerText = t('s4_choice_error');
@@ -1932,12 +1894,13 @@ class TaskEngine {
       });
       window.LogEngine.logEvent('PS10', 'Diagnosis and parameter revision', {
         diagnosisId: diagId,
-        revisedTime: revisedVal
+        [this.taskConfig.step3.targetParam === 'speed' ? 'revisedSpeed' : 'revisedTime']: revisedVal
       });
     }
 
     // Update step 3 parameters with revised values
-    this.studentInputs.step3.time = revisedVal;
+    if (this.taskConfig.step3.targetParam === 'speed') this.studentInputs.step3.speed = revisedVal;
+    else this.studentInputs.step3.time = revisedVal;
 
     // Open dedicated track view and execute the simulation run live
     this.openTrackView('step4');
@@ -1962,33 +1925,22 @@ class TaskEngine {
 
     const session = window.LogEngine?.currentSession;
     const totalEvents = session?.events?.length || 0;
-    const attempts = session?.summary?.totalAttempts || 1;
+    const attempts = session?.summary?.totalAttempts ?? 0;
     const isVi = window.I18N ? window.I18N.isVietnamese() : false;
-    const lang = window.I18N ? window.I18N.currentLang : 'vi';
+    const lang = window.I18N ? window.I18N.currentLang : 'en';
 
     // Đọc điểm số tính theo thời gian thực từ ScoringEngine
-    const scoreResult = session?.score || (window.ScoringEngine ? window.ScoringEngine.calculateScore({
-      taskId: session?.taskId || this.taskConfig?.id,
-      finalSuccess: true,
+    const scoreResult = session?.score || window.ScoringEngine?.calculateScore({
+      taskId: this.taskConfig.id,
+      finalSuccess: this.lastRunResult?.isMatch,
       totalAttempts: attempts,
-      totalTimeSeconds: session?.summary?.totalTimeSeconds || 45,
-      backwardStepsCount: session?.summary?.backwardStepsCount || 0,
-      hintsCount: session?.supportUsage?.mathHints?.length || 0
-    }) : {
-      totalScore: 1000,
-      completionScore: 500,
-      timeBonus: 300,
-      accuracyBonus: 150,
-      selfRelianceBonus: 50,
-      stars: 3,
-      totalTimeSeconds: 45,
-      targetTimeSeconds: 45,
-      feedbackVi: 'Xuất sắc! Em là một nhà toán học nhí tài ba!',
-      feedbackEn: 'Outstanding! You are a brilliant young mathematician!'
-    });
+      totalTimeSeconds: session?.summary?.totalTimeSeconds ?? 0,
+      backwardStepsCount: session?.summary?.backwardStepsCount ?? 0,
+      hintsCount: session?.supportUsage?.mathHints?.length ?? 0
+    }) || {};
 
     const totalScore = scoreResult.totalScore || 0;
-    const starsCount = scoreResult.stars || 1;
+    const starsCount = scoreResult.stars ?? 0;
     const starString = '⭐'.repeat(starsCount);
     const timeSec = scoreResult.totalTimeSeconds || session?.summary?.totalTimeSeconds || 0;
     const targetSec = scoreResult.targetTimeSeconds || (window.ScoringEngine?.getTargetTime(this.taskConfig?.id) || 60);
@@ -2009,7 +1961,7 @@ class TaskEngine {
         <div class="completion-header">
           <div class="completion-trophy">🏆</div>
           <h2 class="completion-title">${isVi ? 'Hoàn Thành Xuất Sắc!' : 'Mission Accomplished!'}</h2>
-          <p class="completion-sub">${isVi ? 'Bạn đã giải quyết vấn đề thành công và kiểm chứng chính xác trên robot!' : 'You solved the problem and verified the result with the robot!'}</p>
+          <p class="completion-sub"><strong>${this.taskConfig.title}</strong><br>Target Reached · ${this.lastRunResult?.finalDist.toLocaleString('en-US')} m<br>${isVi ? 'Bạn đã giải quyết vấn đề thành công và kiểm chứng chính xác trên robot!' : 'You solved the problem and verified the result with the robot!'}</p>
         </div>
 
         <!-- Bảng hiển thị điểm số & đánh giá sao -->
@@ -2022,7 +1974,7 @@ class TaskEngine {
         <!-- Chi tiết các mốc điểm Polya -->
         <div class="completion-score-breakdown">
           <div class="score-chip chip-completion" title="${isVi ? 'Điểm hoàn thành 4 bước Polya' : 'Polya Completion Score'}">
-            🏁 ${isVi ? 'Hoàn thành:' : 'Completion:'} <strong>+500</strong>
+            🏁 ${isVi ? 'Hoàn thành:' : 'Completion:'} <strong>+${scoreResult.completionScore ?? 0}</strong>
           </div>
           <div class="score-chip chip-time" title="${isVi ? 'Điểm tốc độ từ lúc bắt đầu tới hoàn thành' : 'Start-to-finish Speed Score'}">
             ⏱️ ${isVi ? 'Thời gian:' : 'Speed Bonus:'} <strong>+${scoreResult.timeBonus || 0}/300</strong>
@@ -2037,8 +1989,8 @@ class TaskEngine {
 
         <div class="completion-stats-grid">
           <div class="stat-card">
-            <span class="stat-num">⏱️ ${timeSec}s</span>
-            <span class="stat-lbl">${isVi ? `Thời gian (Chuẩn: ${targetSec}s)` : `Duration (Goal: ${targetSec}s)`}</span>
+            <span class="stat-num">⏱️ ${timeSec} s</span>
+            <span class="stat-lbl">${isVi ? `Thời gian (Chuẩn: ${targetSec} s)` : `Duration (Goal: ${targetSec} s)`}</span>
           </div>
           <div class="stat-card">
             <span class="stat-num">${attempts}</span>
@@ -2060,7 +2012,7 @@ class TaskEngine {
           <section class="completion-practice-card">
             <div class="completion-practice-heading">
               <span>✨</span>
-              <h3>${isVi ? 'Luyện thêm' : 'Practice next'}</h3>
+              <h3>${isVi ? 'Luyện thêm' : 'Practice Next'}</h3>
             </div>
             <div class="completion-practice-list">
               ${practiceRecommendations.map(item => `
@@ -2079,7 +2031,7 @@ class TaskEngine {
           </button>
           <div class="completion-sub-actions">
             <button type="button" class="btn-secondary" id="btn-view-journal">
-              📒 ${isVi ? 'Xem nhật ký' : 'View journal'}
+              📒 ${isVi ? 'Xem nhật ký' : 'View Journal'}
             </button>
             <button type="button" class="btn-secondary" id="btn-next-mission">
               ${nextChallenge.actionText}
@@ -2119,10 +2071,7 @@ class TaskEngine {
 
     document.getElementById('btn-next-mission').onclick = () => {
       closeCompletion();
-      let nextTaskId = 'task2-fix';
-      if (this.taskConfig && this.taskConfig.id === 'task1-reach') nextTaskId = 'task2-fix';
-      else if (this.taskConfig && this.taskConfig.id === 'task2-fix') nextTaskId = 'task3-new';
-      else nextTaskId = 'hub';
+      const nextTaskId = nextChallenge.targetTaskId || 'hub';
 
       if (nextTaskId === 'hub') {
         const account = window.FirebaseService?.account || window.RMLAuth?.account;
