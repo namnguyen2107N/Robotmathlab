@@ -124,8 +124,6 @@ class AppController {
 
   handleLanguageChanged(lang) {
     this.selectedLanguage = lang;
-    localStorage.setItem('rml_language', lang);
-    localStorage.setItem('rml_ui_language', lang);
 
     // Update student name fallback if using standard defaults
     if (this.currentStudent === 'Math Explorer' && lang === 'vi') {
@@ -137,17 +135,17 @@ class AppController {
     this.syncHeaderLanguage();
     this.syncSettingsModalContent();
 
-    const hash = window.location.hash || '#hub';
+    const hash = window.location.hash || '#start';
     if (hash === '#start' || hash === '#welcome') {
-      this.renderStartScreen();
+      this.selectSplashLanguage(lang, false);
     } else if (hash.startsWith('#task/')) {
       if (this.taskEngine) this.taskEngine.updateLanguage();
     } else if (hash === '#teacher' || hash === '#teacher-dashboard') {
       if (window.TeacherDashboardController) window.TeacherDashboardController.render();
     } else if (hash === '#ranking' || hash === '#leaderboard') {
-      if (window.RankingController) window.RankingController.render();
+      if (window.RankingController) window.RankingController.render(window.RankingController.currentCategory);
     } else {
-      this.renderTaskHub();
+      this.renderTaskHubContent();
     }
   }
 
@@ -171,6 +169,7 @@ class AppController {
       this.syncSoundUI(isMuted);
     });
 
+    document.getElementById('btn-splash-language')?.addEventListener('click', () => window.I18N.toggleLang());
     const btnLangEn = document.getElementById('btn-lang-en');
     const btnLangVi = document.getElementById('btn-lang-vi');
     if (btnLangEn && btnLangVi) {
@@ -227,7 +226,31 @@ class AppController {
     const btnLangVi = document.getElementById('btn-lang-vi');
     if (btnLangEn) btnLangEn.classList.toggle('active', !isVi);
     if (btnLangVi) btnLangVi.classList.toggle('active', isVi);
+    btnLangEn?.setAttribute('aria-pressed', String(!isVi));
+    btnLangVi?.setAttribute('aria-pressed', String(isVi));
 
+    const splashLanguage = document.getElementById('btn-splash-language');
+    const languageLabel = document.getElementById('splash-language-label');
+    if (splashLanguage && languageLabel) {
+      languageLabel.textContent = isVi ? 'English' : 'Tiếng Việt';
+      languageLabel.lang = isVi ? 'en' : 'vi';
+      splashLanguage.setAttribute('aria-label', isVi ? 'Chuyển sang English' : 'Switch to Tiếng Việt');
+    }
+    for (const [selector, attr, vi, en] of [
+      ['.header-tools', 'aria-label', 'Công cụ nhanh', 'Quick tools'],
+      ['#splash-screen', 'aria-label', 'Màn hình bắt đầu Robot Math Lab', 'Robot Math Lab start screen'],
+      ['#splash-robot', 'title', 'Làm quen với Sparky 🚀', 'Meet Sparky 🚀'],
+      ['#btn-close-splash-welcome', 'aria-label', 'Đóng lời chào', 'Close welcome message'],
+      ['#sparky-container', 'aria-label', 'Robot đồng hành Sparky', 'Robot companion Sparky'],
+      ['#sparky-bubble', 'title', 'Kéo để di chuyển Sparky', 'Drag to move Sparky'],
+      ['#sparky-avatar', 'title', 'Nhấn để nghe lời cổ vũ hoặc kéo để di chuyển Sparky', 'Click for cheer or drag to move Sparky'],
+      ['#settings-input-name', 'placeholder', 'Nhập tên của bạn…', 'Enter your name...']
+    ]) {
+      document.querySelector(selector)?.setAttribute(attr, isVi ? vi : en);
+    }
+    const credit = 'Robot Math Lab © 2026 – ' + (isVi ? 'Trường Đại học Sư phạm Hà Nội' : 'Hanoi National University of Education');
+    document.querySelectorAll('.footer-copy, #splash-footer-hints .key-hint').forEach(el => { el.textContent = credit; });
+    document.title = isVi ? 'Robot Math Lab – Phòng học Toán và Robot' : 'Robot Math Lab - Kids Fun Math & Robotics Simulation';
     const brandSub = document.querySelector('.brand-sub');
     if (brandSub) brandSub.innerText = window.I18N.t('brand_sub');
 
@@ -238,6 +261,9 @@ class AppController {
     if (settingsBtn) settingsBtn.title = isVi ? 'Cài đặt & Thông tin học sinh' : 'Settings & Student Profile';
     const studentTag = document.getElementById('header-student-tag');
     if (studentTag) studentTag.title = isVi ? 'Hồ sơ học sinh & Cài đặt' : 'Student Profile & Settings';
+    settingsBtn?.setAttribute('aria-label', settingsBtn.title);
+    studentTag?.setAttribute('aria-label', studentTag.title);
+
 
     const btnHeaderLogout = document.getElementById('btn-header-logout');
     if (btnHeaderLogout) {
@@ -594,6 +620,8 @@ class AppController {
     const btnLangVi = document.getElementById('btn-settings-lang-vi');
     if (btnLangEn) btnLangEn.classList.toggle('active', !isVi);
     if (btnLangVi) btnLangVi.classList.toggle('active', isVi);
+    btnLangEn?.setAttribute('aria-pressed', String(!isVi));
+    btnLangVi?.setAttribute('aria-pressed', String(isVi));
 
     const lblSound = document.getElementById('lbl-settings-sound');
     if (lblSound) lblSound.innerText = t('settings_sound_label');
@@ -618,6 +646,7 @@ class AppController {
     if (fsText) fsText.innerText = isFs ? (isVi ? 'Thu nhỏ' : 'Windowed') : (isVi ? 'Toàn màn hình' : 'Fullscreen');
 
 
+    document.getElementById('btn-close-settings')?.setAttribute('aria-label', isVi ? 'Đóng cài đặt' : 'Close settings');
     const btnDone = document.getElementById('btn-settings-done');
     if (btnDone) btnDone.innerText = t('settings_done_btn');
   }
@@ -764,7 +793,7 @@ class AppController {
         return;
       }
 
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.target?.closest?.('button, input, select, textarea, a, [role=button]')) {
         e.preventDefault();
         this.completeStartScreen();
       }
@@ -783,12 +812,6 @@ class AppController {
     }
 
     if (this.splashScreen) {
-      this.splashScreen.querySelectorAll('.lang-option').forEach(opt => {
-        const isMatch = opt.getAttribute('data-lang') === lang;
-        opt.classList.toggle('active', isMatch);
-        opt.setAttribute('aria-checked', isMatch ? 'true' : 'false');
-      });
-
       const nameLabel = document.getElementById('splash-name-label');
       if (nameLabel) {
         nameLabel.innerText = lang === 'vi' ? '🧑‍🎓 TÊN BẠN:' : '🧑‍🎓 STUDENT:';
@@ -834,7 +857,7 @@ class AppController {
     if (chipMath) chipMath.innerText = isVi ? '📐 Toán chuyển động' : '📐 Motion Math';
     if (chipSim) chipSim.innerText = isVi ? '🤖 Đường chạy thực tế' : '🤖 Live Robot Track';
     if (chipStem) chipStem.innerText = isVi ? '🏆 Chiến binh STEM' : '🏆 STEM Champion';
-    if (tip) tip.innerHTML = isVi ? '💡 Nhấn <strong>START</strong> để bắt đầu ngay!' : '💡 Click <strong>START</strong> to begin right away!';
+    if (tip) tip.innerHTML = isVi ? '💡 Nhấn <strong>BẮT ĐẦU</strong> để bắt đầu ngay!' : '💡 Click <strong>START</strong> to begin right away!';
     if (act) act.innerText = isVi ? 'Khám phá ngay' : 'Explore Now';
     if (closeBtn) closeBtn.title = isVi ? 'Đóng lời chào' : 'Close greeting';
   }
@@ -962,6 +985,7 @@ class AppController {
 
     const t = (key) => window.I18N ? window.I18N.t(key) : key;
     const isVi = window.I18N ? window.I18N.isVietnamese() : true;
+    const cardTitle = (task, key) => (isVi ? task?.titleVi : task?.title) || t(key);
     const account = window.FirebaseService?.account || window.RMLAuth?.account;
     const isTeacher = account?.role === 'teacher';
 
@@ -1001,7 +1025,7 @@ class AppController {
               ${isTeacher ? `
                 <div class="hub-quick-links">
                   <a href="#teacher" class="journal-hub-button" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #3730a3; color: #ffffff; border-color: #312e81;">
-                    👨‍🏫 ${isVi ? 'Dashboard Giáo Viên' : 'Teacher Dashboard'}
+                    👨‍🏫 ${isVi ? 'Bảng điều khiển giáo viên' : 'Teacher Dashboard'}
                   </a>
                 </div>
               ` : ''}
@@ -1024,7 +1048,7 @@ class AppController {
                 <span class="task-card-badge">${t('task1_badge')}</span>
                 ${renderScoreBadge(score1)}
               </div>
-              <h3 class="task-card-title">${t('task1_title')}</h3>
+              <h3 class="task-card-title">${cardTitle(window.Task1Reach, 'task1_title')}</h3>
               <div class="task-card-footer">
                 <button type="button" class="btn-start-task" onclick="window.App.navigateToTask('task1-reach')">
                   ${t('task1_btn')}
@@ -1038,7 +1062,7 @@ class AppController {
                 <span class="task-card-badge">${t('task2_badge')}</span>
                 ${renderScoreBadge(score2)}
               </div>
-              <h3 class="task-card-title">${t('task2_title')}</h3>
+              <h3 class="task-card-title">${cardTitle(window.Task2Fix, 'task2_title')}</h3>
               <div class="task-card-footer">
                 <button type="button" class="btn-start-task btn-start-task2" onclick="window.App.navigateToTask('task2-fix')">
                   ${t('task2_btn')}
@@ -1052,7 +1076,7 @@ class AppController {
                 <span class="task-card-badge">${t('task3_badge')}</span>
                 ${renderScoreBadge(score3)}
               </div>
-              <h3 class="task-card-title">${t('task3_title')}</h3>
+              <h3 class="task-card-title">${cardTitle(window.Task3New, 'task3_title')}</h3>
               <div class="task-card-footer">
                 <button type="button" class="btn-start-task" onclick="window.App.navigateToTask('task3-new')">
                   ${t('task3_btn')}

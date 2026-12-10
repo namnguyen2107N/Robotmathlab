@@ -6,14 +6,28 @@
  * 1. Default UI language is English ('en') on first launch.
  * 2. Switching language updates all interface controls, buttons, headers, steppers, and feedback.
  * 3. The mathematical problem statement itself ALWAYS remains in English (with interactive bilingual vocab popovers).
- *    A toggle button allows students to view the Vietnamese translation when needed.
+ *    Questions, hints and student responses also remain in their original language.
  */
 
 (function () {
   const STORAGE_KEY = 'rml_ui_language';
   const LEGACY_STORAGE_KEY = 'rml_language';
-  // Always open the English interface, including on devices with an older language preference.
   let currentLang = 'en';
+  try {
+    const requested = new URLSearchParams(window.location.search).get('lang');
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (requested === 'vi' || requested === 'en') {
+      currentLang = requested;
+      localStorage.setItem(STORAGE_KEY, requested);
+      // Treat the link as an initial choice. Later manual switches survive refresh.
+      const url = new URL(window.location.href);
+      url.searchParams.delete('lang');
+      window.history.replaceState(window.history.state, '', url);
+    } else if (saved === 'vi' || saved === 'en') {
+      currentLang = saved;
+    }
+  } catch (_) { }
+
   function syncDocumentLanguage() {
     if (typeof document !== 'undefined' && document.documentElement) {
       document.documentElement.lang = currentLang;
@@ -93,8 +107,6 @@
 
       // Problem Statement Card
       problem_card_title: 'Problem Statement',
-      btn_trans_show: '🌐 Vietnamese Translation',
-      btn_trans_hide: '🌐 Hide Translation',
       problem_hint_meta: '💡 Tip: Click or tap any underlined word to view pronunciation & Vietnamese translation.',
 
       // Simulation Card
@@ -258,36 +270,34 @@
 
       // Task 1 Card
       task1_badge: '🎯 Nhiệm vụ 1',
-      task1_title: 'Hành trình đến đích',
+      task1_title: 'Nhiệm vụ 1: Hành trình đến đích (Reach the Goal)',
       task1_btn: 'Bắt đầu nhiệm vụ 1 ➔',
 
       // Task 2 Card
       task2_badge: '🔧 Nhiệm vụ 2',
-      task2_title: 'Chuyến đi bất ngờ',
+      task2_title: 'Nhiệm vụ 2: Chuyến đi bất ngờ (The Unexpected Journey)',
       task2_btn: 'Bắt đầu nhiệm vụ 2 ➔',
 
       // Task 3 Card
       task3_badge: '🆕 Nhiệm vụ 3',
-      task3_title: 'Thử thách đúng giờ',
+      task3_title: 'Nhiệm vụ 3: Thử thách đúng giờ (The On-Time Challenge)',
       task3_btn: 'Bắt đầu nhiệm vụ 3 ➔',
 
       // Workspace Common
       btn_back_hub: '← Danh sách nhiệm vụ',
       btn_hint: '💡 Gợi ý',
       btn_dict: '📖 Từ điển',
-      btn_feedback: '📋 Xem nhận xét',
-      btn_journal: '📒 Nhật ký',
+      btn_feedback: '📋 Xem phản hồi quá trình',
+      btn_journal: '📒 Nhật ký hoạt động',
       confirm_leave_task: 'Bạn có chắc muốn quay lại danh sách nhiệm vụ? Tiến trình hiện tại đã được lưu vào nhật ký.',
 
       // Problem Statement Card
       problem_card_title: 'Đề bài',
-      btn_trans_show: '🌐 Xem dịch tiếng Việt',
-      btn_trans_hide: '🌐 Ẩn bản dịch',
       problem_hint_meta: '💡 Gợi ý: Nhấp vào từ tiếng Anh có gạch chân để nghe phát âm & xem giải thích nghĩa tiếng Việt.',
 
       // Simulation Card
       sim_track_title: 'Đường chạy Robot Ảo',
-      sim_target_label: 'Đích đến:',
+      sim_target_label: 'Quãng đường mục tiêu:',
       sim_speed_label: 'Vận tốc (v)',
       sim_time_label: 'Thời gian (t)',
       sim_dist_label: 'Quãng đường (s)',
@@ -305,7 +315,7 @@
       track_btn_rerun: '🔄 Chạy lại mô phỏng',
       track_btn_continue_step4: 'Tiếp tục kiểm tra kết quả ➔',
       track_instruction: 'Quan sát chuyển động của robot, thước đo khoảng cách và vạch đích.',
-      track_camera_label: 'Camera',
+      track_camera_label: 'Góc nhìn',
       track_camera_overview: 'Toàn cảnh',
       track_camera_follow: 'Theo robot',
       track_camera_rotate_left: 'Xoay trái',
@@ -318,9 +328,9 @@
       track_view_track_btn: '🔍 Xem lại đường chạy Robot',
       track_status_ready: 'Sẵn sàng. Kiểm tra thông số rồi bấm "Chạy Robot".',
       track_status_running: 'Robot đang di chuyển với vận tốc {speed} {speedUnit} trong {time} {timeUnit}...',
-      track_status_finished: 'Mô phỏng hoàn thành. Robot đã đi được {dist} {unit}.',
-      track_result_match: '🎯 Đúng vạch đích! Robot đã đi chính xác {dist} {unit} đến đích!',
-      track_result_mismatch: '⚠️ Chưa đúng đích: Robot đi được {dist} {unit} (Vạch đích yêu cầu là {target} {unit}).',
+      track_status_finished: 'Mô phỏng đã kết thúc',
+      track_result_match: 'Đã đạt mục tiêu',
+      track_result_mismatch: 'Chưa đạt mục tiêu',
 
       s1_given_heading: 'Xác định các dữ kiện đề bài đã cho:',
       s1_error_missing: 'Vui lòng điền đầy đủ các số liệu đã cho và chọn đại lượng cần tìm!',
@@ -341,19 +351,19 @@
       s3_btn_rerun: '🔁 Chạy lại Robot',
       s3_btn_next: 'Kiểm tra kết quả ➔',
       s3_obs_title: '📊 Kết quả quan sát mô phỏng:',
-      s3_obs_traveled: 'Robot đã di chuyển được <strong>{dist} m</strong> trong {time} giây.',
-      s3_obs_target: 'Vạch đích yêu cầu: <strong>{target} m</strong>.',
+      s3_obs_traveled: 'Quãng đường thực tế: <strong>{dist} m</strong> · Thời gian: {time} s',
+      s3_obs_target: 'Quãng đường mục tiêu: <strong>{target} m</strong>',
       s3_val_error: 'Vui lòng nhập thông số hợp lệ cho rô-bốt!',
 
-      s4_banner_success: '🎉 Rô-bốt đã đến đúng vạch đích!',
-      s4_banner_retry: '⚠️ Rô-bốt chưa đến đúng vạch đích yêu cầu!',
+      s4_banner_success: '🎉 Đã đạt mục tiêu',
+      s4_banner_retry: '⚠️ Chưa đạt mục tiêu',
       s4_btn_yes: '✅ Có, đến chính xác đích {target} m',
       s4_btn_no: '❌ Chưa đạt, chưa đến đích {target} m',
       s4_btn_back: '← Quay lại',
       s4_math_proof_title: 'Kiểm chứng bằng phép tính:',
-      s4_refl_placeholder: 'Chia sẻ suy nghĩ hoặc bài học rút ra của bạn về bài toán này...',
+      s4_refl_placeholder: 'Viết câu trả lời bằng tiếng Anh…',
       s4_btn_complete: '🎉 Hoàn thành nhiệm vụ!',
-      s4_btn_retry: '🔁 Thử phương án mới ➔',
+      s4_btn_retry: '🔁 Thử kế hoạch mới ➔',
       s4_testing_new: '⏳ Rô-bốt đang thử nghiệm phương án mới...',
       s4_testing_status: 'Đang kiểm chứng với thông số mới: {speed} m/s × {time} s...',
       s4_success_status: 'Rô-bốt đã đến đúng mốc <strong>{target} m</strong>.',
@@ -361,8 +371,8 @@
       s4_choice_error: 'Hãy chọn cả quan sát và nguyên nhân trước khi thử phương án mới.',
       s4_obs_prompt: '👀 Hãy quan sát vị trí dừng của rô-bốt trên đường chạy rồi chọn câu trả lời ở trên nhé!',
       s4_obs_accurate: 'Nhận định chính xác!',
-      s4_obs_shortfall: 'Rô-bốt chưa đến vạch đích. Hãy cùng quan sát, phân tích và điều chỉnh phương án:',
-      s4_obs_recheck: 'Hãy quan sát kỹ lại thước đo trên đường chạy nhé! Rô-bốt dừng lại ở vạch {actual} m, còn lá cờ đích ở vạch {target} m. Như vậy rô-bốt đã đến đúng đích chưa?',
+      s4_obs_shortfall: 'Robot chưa đạt mục tiêu. Hãy quan sát kết quả và điều chỉnh kế hoạch.',
+      s4_obs_recheck: 'Hãy quan sát kỹ lại thước đo trên đường chạy nhé! Rô-bốt dừng lại ở vạch {actual} m, còn lá cờ đích ở vạch {target} m. Did the robot reach the destination marker?',
 
       // Mascot Sparky Cheer Messages
       sparky_step_1: 'Hãy đọc kỹ đề bài và tìm xem bài toán cho những số liệu nào nhé! 🧐',
@@ -370,11 +380,11 @@
       sparky_step_3: "Kiểm tra thông số rồi bấm 'Chạy Robot' nhé! 🤖",
       sparky_step_4: 'Kiểm tra lại xem robot có về đúng vạch đích không nhé! 🔍',
       sparky_victory: 'Rô-bốt đã tới đích. Giờ mình kiểm tra kết quả nhé! 🏆',
-      sparky_oops: 'Robot đã dừng trước vạch đích rồi! Hãy tiếp tục quan sát và đánh giá nhé! 🔍',
+      sparky_oops: 'Robot vừa dừng lại. Hãy kiểm tra kết quả trên đường chạy nhé! 🔍',
 
       // Dictionary Modal
-      dict_title: 'Từ điển Toán - Tiếng Anh Robotics',
-      dict_subtitle: 'Kho từ vựng song ngữ kèm phát âm audio giọng chuẩn bản ngữ',
+      dict_title: 'Từ điển',
+      dict_subtitle: 'Từ vựng tiếng Anh, nghĩa tiếng Việt và cách phát âm',
       dict_eyebrow: 'CÙNG HỌC TỪ VỰNG',
       dict_search_placeholder: 'Gõ từ tiếng Anh cần tra (ví dụ: speed, distance)...',
       dict_search_label: 'Tìm trong từ điển',
@@ -391,8 +401,8 @@
       dict_close: 'Đóng từ điển',
 
       // Hints Modal
-      hints_title: 'Gợi Ý Hỗ Trợ Tư Duy Toán Học',
-      hints_subtitle: 'Hệ thống gợi ý giàn giáo theo từng mức độ nhận thức',
+      hints_title: 'Gợi ý',
+      hints_subtitle: 'Gợi ý toán học theo từng mức',
       hints_intro: 'Hãy cố gắng tự suy nghĩ trước khi mở từng mức gợi ý nhé! Mỗi lần mở gợi ý sẽ được ghi nhận vào nhật ký học tập.',
       hints_unlock_btn: '🔓 Mở Gợi Ý Mức {level}',
       hints_level_prefix: 'Mức {level}:'
@@ -402,6 +412,11 @@
   const I18N = {
     get currentLang() {
       return currentLang;
+    },
+
+    taskTitle(id, fallback = '', lang = currentLang) {
+      const keys = { 'task1-reach': 'task1_title', 'task2-fix': 'task2_title', 'task3-new': 'task3_title' };
+      return (translations[lang] || translations.en)[keys[id]] || fallback;
     },
 
     isVietnamese() {

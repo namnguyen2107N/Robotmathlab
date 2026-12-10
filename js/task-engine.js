@@ -239,8 +239,7 @@ class TaskEngine {
     if (!this.container) return;
     const task = this.taskConfig;
     const t = (k, p) => window.I18N ? window.I18N.t(k, p) : k;
-    const isVi = window.I18N ? window.I18N.isVietnamese() : false;
-    const currentTitle = isVi ? (task.titleVi || task.title) : task.title;
+    const currentTitle = window.I18N.taskTitle(task.id, task.title);
 
     // Rule: Problem Statement ALWAYS in English with interactive vocabulary markup!
     const decoratedEn = window.VocabSupport
@@ -287,22 +286,13 @@ class TaskEngine {
                   <span class="problem-card-icon">📋</span>
                   <span class="problem-card-title">${t('problem_card_title')}</span>
                 </div>
-                <!-- Mode to show Vietnamese translation if needed -->
-                <button type="button" class="btn-toggle-translation ${isVi ? '' : 'hidden'}" id="btn-toggle-trans" title="Tiếng Việt">
-                  ${t('btn_trans_show')}
-                </button>
               </div>
 
               <!-- Problem statement: Always English with clickable terms -->
-              <div class="problem-text-en" id="problem-text-en">
+              <div class="problem-text-en" id="problem-text-en" lang="en">
                 ${decoratedEn}
               </div>
 
-              <!-- Optional Vietnamese translation revealed on demand -->
-              <div class="problem-text-vi hidden" id="problem-text-vi">
-                <div class="vi-trans-tag">🇻🇳 BẢN DỊCH TIẾNG VIỆT:</div>
-                <div class="vi-trans-body">${task.descriptionVi}</div>
-              </div>
 
               <div class="problem-meta-hint">
                 ${t('problem_hint_meta')}
@@ -373,7 +363,7 @@ class TaskEngine {
                 <span>${t('track_loading_3d')}</span>
               </div>
               <!-- Target destination flag overlay (2D fallback) -->
-              <div class="track-destination-flag" id="destination-flag" title="Destination: ${task.targetDistance.toLocaleString('en-US')} ${task.unit}">
+              <div class="track-destination-flag" id="destination-flag" title="${t('sim_target_label')} ${task.targetDistance.toLocaleString('en-US')} ${task.unit}">
                 🏁 ${task.targetDistance.toLocaleString('en-US')} ${task.unit}
               </div>
             </div>
@@ -454,25 +444,6 @@ class TaskEngine {
 
     const journalBtn = document.getElementById('btn-open-journal');
     if (journalBtn) journalBtn.onclick = () => window.LogEngine?.openJournal();
-
-    // Problem translation toggle
-    const toggleTransBtn = document.getElementById('btn-toggle-trans');
-    const viText = document.getElementById('problem-text-vi');
-    if (toggleTransBtn && viText) {
-      toggleTransBtn.onclick = () => {
-        if (window.SoundFX) window.SoundFX.playPop();
-        const isShowing = !viText.classList.contains('hidden');
-        if (isShowing) {
-          viText.classList.add('hidden');
-          toggleTransBtn.classList.remove('active');
-          toggleTransBtn.innerHTML = t('btn_trans_show');
-        } else {
-          viText.classList.remove('hidden');
-          toggleTransBtn.classList.add('active');
-          toggleTransBtn.innerHTML = t('btn_trans_hide');
-        }
-      };
-    }
 
     // Track Screen Controls
     const trackBackBtn = document.getElementById('btn-track-back');
@@ -594,8 +565,7 @@ class TaskEngine {
     const task = this.taskConfig;
     if (!task) return;
     const t = (k, p) => window.I18N ? window.I18N.t(k, p) : k;
-    const isVi = window.I18N ? window.I18N.isVietnamese() : false;
-    const currentTitle = isVi ? (task.titleVi || task.title) : task.title;
+    const currentTitle = window.I18N.taskTitle(task.id, task.title);
 
     // Mission Title & Badges
     const titleEl = document.getElementById('track-mission-title');
@@ -654,6 +624,7 @@ class TaskEngine {
     // Destination flag (2D fallback only; 3D renders its own beacon)
     const flagEl = document.getElementById('destination-flag');
     if (flagEl) {
+      flagEl.title = `${t('sim_target_label')} ${task.targetDistance.toLocaleString('en-US')} ${task.unit}`;
       flagEl.innerHTML = `🏁 ${task.targetDistance.toLocaleString('en-US')} ${task.unit}`;
       flagEl.style.display = this.sim?.is3D ? 'none' : '';
     }
@@ -664,7 +635,13 @@ class TaskEngine {
     const statusBox = document.getElementById('sim-status-box');
     const resultCard = document.getElementById('track-result-card');
 
-    if (this.lastRunResult) {
+    if (this.sim?.isRunning) {
+      if (runBtn) {
+        runBtn.disabled = true;
+        runBtn.innerText = t('track_btn_running');
+      }
+      if (statusBox) statusBox.innerText = t('track_status_running', { speed, time, speedUnit: task.speedUnit, timeUnit: task.timeUnit });
+    } else if (this.lastRunResult) {
       // A completed run survives language changes and revisiting the track.
       this.renderTrackResult(this.lastRunResult, false);
     } else {
@@ -864,47 +841,29 @@ class TaskEngine {
     if (!this.container || !this.taskConfig) return;
     const formState = this.captureStepFormState();
     const t = (k, p) => window.I18N ? window.I18N.t(k, p) : k;
-    const isVi = window.I18N ? window.I18N.isVietnamese() : false;
-    const currentTitle = isVi ? (this.taskConfig.titleVi || this.taskConfig.title) : this.taskConfig.title;
-
-    // Top Bar
-    const backBtn = document.getElementById('btn-back-hub');
-    if (backBtn) backBtn.innerText = t('btn_back_hub');
+    const currentTitle = window.I18N.taskTitle(this.taskConfig.id, this.taskConfig.title);
 
     const titleEl = this.container.querySelector('.workspace-task-title');
     if (titleEl) titleEl.innerText = currentTitle;
-
-    const hintBtn = document.getElementById('btn-open-hints');
-    if (hintBtn) {
-      const count = window.MathHints?.unlockedLevel || 0;
-      hintBtn.innerHTML = count > 0 ? `💡 Hint (${count}/3)` : t('btn_hint');
+    const controls = {
+      'btn-back-hub': 'btn_back_hub',
+      'btn-open-hints': 'btn_hint',
+      'btn-open-dict': 'btn_dict',
+      'btn-open-journal': 'btn_journal',
+      'btn-open-feedback': 'btn_feedback'
+    };
+    for (const [id, key] of Object.entries(controls)) {
+      const button = document.getElementById(id);
+      if (button) {
+        button.title = t(key);
+        button.innerText = t(key);
+      }
     }
-
-    const dictBtn = document.getElementById('btn-open-dict');
-    if (dictBtn) dictBtn.innerText = t('btn_dict');
-
-    const journalBtn = document.getElementById('btn-open-journal');
-    if (journalBtn) {
-      journalBtn.innerText = t('btn_journal');
-      journalBtn.title = t('btn_journal');
-    }
-
-    // Problem Card
+    window.MathHints?.updateHintBadge();
     const probTitle = document.querySelector('.problem-card-title');
     if (probTitle) probTitle.innerText = t('problem_card_title');
-
-    const toggleTransBtn = document.getElementById('btn-toggle-trans');
-    const viText = document.getElementById('problem-text-vi');
-    if (toggleTransBtn && viText) {
-      toggleTransBtn.classList.toggle('hidden', !isVi);
-      if (!isVi) {
-        viText.classList.add('hidden');
-        toggleTransBtn.classList.remove('active');
-      }
-      const isShowing = !viText.classList.contains('hidden');
-      toggleTransBtn.innerHTML = isShowing ? t('btn_trans_hide') : t('btn_trans_show');
-    }
-
+    const problem = document.getElementById('problem-text-en');
+    if (problem && window.VocabSupport) problem.innerHTML = window.VocabSupport.decorateText(this.taskConfig.descriptionEn);
     const metaHint = document.querySelector('.problem-meta-hint');
     if (metaHint) metaHint.innerHTML = t('problem_hint_meta');
 
@@ -996,8 +955,7 @@ class TaskEngine {
     container.innerHTML = `
       <div class="step-view animate-fade-in">
         <p class="step-instruction">
-          <strong>${s1.promptEn}</strong><br/>
-          ${isVi ? `<small class="text-muted">${s1.promptVi}</small>` : ''}
+          <strong lang="en">${s1.promptEn}</strong>
         </p>
 
         <!-- Given Data Inputs (PS1) -->
@@ -1005,7 +963,7 @@ class TaskEngine {
           ${s1.fields.map(f => `
             <div class="input-group-row">
               <label for="input-s1-${f.key}" class="field-label">
-                <strong>${f.label}:</strong>
+                <strong>${isVi ? f.labelVi : f.label}:</strong>
               </label>
               <div class="input-with-unit">
                 <input type="text" inputmode="decimal" id="input-s1-${f.key}" class="input-field" placeholder="" value="${this.studentInputs.step1[f.key] !== undefined ? this.studentInputs.step1[f.key] : ''}" />
@@ -1018,14 +976,13 @@ class TaskEngine {
         <!-- Target Quantity Question (PS2) -->
         <div class="target-qty-box">
           <label class="field-label">
-            <strong>${s1.targetQuestionEn}</strong>
-            ${isVi ? `<div class="text-muted small">${s1.targetQuestionVi}</div>` : ''}
+            <strong lang="en">${s1.targetQuestionEn}</strong>
           </label>
           <div class="options-radio-group">
             ${s1.targetOptions.map(opt => `
               <label class="radio-card ${this.studentInputs.step1.targetQty === opt.id ? 'selected' : ''}">
                 <input type="radio" name="s1-target-qty" value="${opt.id}" ${this.studentInputs.step1.targetQty === opt.id ? 'checked' : ''} />
-                <span>${opt.label}</span>
+                <span lang="en">${opt.label}</span>
               </label>
             `).join('')}
           </div>
@@ -1138,20 +1095,17 @@ class TaskEngine {
   renderStep2(container) {
     const s2 = this.taskConfig.step2;
     const t = (k) => window.I18N ? window.I18N.t(k) : k;
-    const isVi = window.I18N ? window.I18N.isVietnamese() : false;
 
     container.innerHTML = `
       <div class="step-view animate-fade-in">
         ${s2.proposedNoteEn ? `
           <div class="alert-box-info">
-            <strong>${s2.proposedNoteEn}</strong>
-            ${isVi && s2.proposedNoteVi ? `<div>${s2.proposedNoteVi}</div>` : ''}
+            <strong lang="en">${s2.proposedNoteEn}</strong>
           </div>
         ` : ''}
 
         <p class="step-instruction">
-          <strong>${s2.promptEn}</strong><br/>
-          ${isVi ? `<small class="text-muted">${s2.promptVi}</small>` : ''}
+          <strong lang="en">${s2.promptEn}</strong>
         </p>
 
         <!-- Formula Options -->
@@ -1159,7 +1113,7 @@ class TaskEngine {
           ${s2.formulaOptions.map(opt => `
             <label class="radio-card formula-card ${this.studentInputs.step2.formulaId === opt.id ? 'selected' : ''}">
               <input type="radio" name="s2-formula" value="${opt.id}" ${this.studentInputs.step2.formulaId === opt.id ? 'checked' : ''} />
-              <span class="formula-text"><strong>${opt.text}</strong></span>
+              <span class="formula-text" lang="en"><strong>${opt.text}</strong></span>
             </label>
           `).join('')}
         </div>
@@ -1167,8 +1121,7 @@ class TaskEngine {
         <!-- Calculation Input -->
         <div class="calc-box">
           <label class="field-label" for="input-s2-calc">
-            <strong>${s2.calcPromptEn}</strong>
-            ${isVi ? `<div class="text-muted small">${s2.calcPromptVi}</div>` : ''}
+            <strong lang="en">${s2.calcPromptEn}</strong>
           </label>
           <div class="input-with-unit">
             <input type="text" inputmode="decimal" id="input-s2-calc" class="input-field" placeholder="" value="${this.studentInputs.step2.calcResult !== undefined ? this.studentInputs.step2.calcResult : ''}" />
@@ -1280,7 +1233,6 @@ class TaskEngine {
     const s3 = this.taskConfig.step3;
     const task = this.taskConfig;
     const t = (k, p) => window.I18N ? window.I18N.t(k, p) : k;
-    const isVi = window.I18N ? window.I18N.isVietnamese() : false;
 
     // Editable parameters are either entered here or transferred from a
     // validated Step 2 calculation. Fixed parameters come from the mission.
@@ -1304,14 +1256,13 @@ class TaskEngine {
       <div class="step-view animate-fade-in">
         ${s3.promptEn ? `
           <p class="step-instruction">
-            <strong>${s3.promptEn}</strong><br/>
-            ${isVi && s3.promptVi ? `<small class="text-muted">${s3.promptVi}</small>` : ''}
+            <strong lang="en">${s3.promptEn}</strong>
           </p>
         ` : ''}
 
         ${s3.noteEn ? `
-          <div class="alert-box-info">
-            ℹ️ ${isVi && s3.noteVi ? s3.noteVi : s3.noteEn}
+          <div class="alert-box-info" lang="en">
+            ℹ️ ${s3.noteEn}
           </div>
         ` : ''}
 
@@ -1341,7 +1292,6 @@ class TaskEngine {
             ` : `
               <input type="hidden" id="param-time" value="${prefilledTime}" />
               <input type="number" step="any" id="param-time-display" class="input-field" value="${prefilledTime}" readonly aria-label="${t('s3_time_locked')}" style="background:#f1f5f9; cursor:not-allowed;" />
-              ${s3.noteEn ? `<small class="text-muted">${isVi && s3.noteVi ? s3.noteVi : s3.noteEn}</small>` : ''}
             `}
           </div>
         </div>
@@ -1551,7 +1501,6 @@ class TaskEngine {
     const s4 = this.taskConfig.step4;
     const task = this.taskConfig;
     const t = (k, p) => window.I18N ? window.I18N.t(k, p) : k;
-    const isVi = window.I18N ? window.I18N.isVietnamese() : false;
 
     const hasValidParameters = !!this.lastRunResult;
     const lastDist = this.lastRunResult?.finalDist;
@@ -1562,8 +1511,7 @@ class TaskEngine {
         <!-- Question PS8: Check Result without spoiler banner -->
         <div class="lookback-q-box">
           <label class="field-label">
-            <strong>${s4.checkQuestionEn}</strong>
-            ${isVi ? `<div class="text-muted small">${s4.checkQuestionVi}</div>` : ''}
+            <strong lang="en">${s4.checkQuestionEn}</strong>
           </label>
           <div class="binary-choice-group">
             <button type="button" class="btn-choice ${this.studentInputs.step4.checkResult === 'yes' ? 'selected' : ''}" id="btn-check-yes" ${hasValidParameters ? '' : 'disabled'}>
@@ -1712,9 +1660,8 @@ class TaskEngine {
     const s4 = this.taskConfig.step4;
 
     if (choice === 'yes' && reachedTarget) {
-      const isVi = window.I18N ? window.I18N.isVietnamese() : false;
       const mathProofHtml = s4.getMathProof
-        ? s4.getMathProof(this.studentInputs, isVi)
+        ? s4.getMathProof(this.studentInputs)
         : `<strong>s = v × t</strong> = ${this.studentInputs.step3.speed} m/s × ${this.studentInputs.step3.time} s = <strong>${this.taskConfig.targetDistance} m</strong>`;
 
       subflow.innerHTML = `
@@ -1727,10 +1674,9 @@ class TaskEngine {
           </p>
           <div class="reflection-box">
             <label for="input-reflection" class="field-label">
-              <strong>${s4.reflectionPromptEn}</strong>
-              ${isVi ? `<div class="text-muted small">${s4.reflectionPromptVi}</div>` : ''}
+              <strong lang="en">${s4.reflectionPromptEn}</strong>
             </label>
-            <textarea id="input-reflection" class="input-textarea" rows="2" placeholder="${t('s4_refl_placeholder')}"></textarea>
+            <textarea id="input-reflection" lang="en" class="input-textarea" rows="2" placeholder="${t('s4_refl_placeholder')}"></textarea>
           </div>
         </div>
       `;
@@ -1780,14 +1726,13 @@ class TaskEngine {
           <div class="debug-step-item">
             <span class="step-sub-badge">🔍</span>
             <label class="field-label">
-              <strong>Observe · ${s4.discrepancyQuestionEn}</strong>
-              ${isVi ? `<div class="text-muted small">${s4.discrepancyQuestionVi}</div>` : ''}
+              <strong>${isVi ? 'Quan sát' : 'Observe'} · <span lang="en">${s4.discrepancyQuestionEn}</span></strong>
             </label>
             <div class="options-radio-group">
               ${(s4.discrepancyOptions || []).map(opt => `
                 <label class="radio-card ${this.studentInputs.step4.discrepancyId === opt.id ? 'selected' : ''}">
                   <input type="radio" name="ps9-disc" value="${opt.id}" ${this.studentInputs.step4.discrepancyId === opt.id ? 'checked' : ''} />
-                  <span>${opt.label}</span>
+                  <span lang="en">${opt.label}</span>
                 </label>
               `).join('')}
             </div>
@@ -1796,15 +1741,14 @@ class TaskEngine {
           <div class="debug-step-item">
             <span class="step-sub-badge">⚙️</span>
             <label class="field-label">
-              <strong>Analyze · ${s4.diagnosisQuestionEn || 'What needs to change?'}</strong>
-              ${isVi ? `<div class="text-muted small">${s4.diagnosisQuestionVi || 'Điều chỉnh phương án:'}</div>` : ''}
+              <strong>${isVi ? 'Phân tích' : 'Analyze'} · <span lang="en">${s4.diagnosisQuestionEn || 'What needs to change?'}</span></strong>
             </label>
             ${s4.diagnosisOptions ? `
               <div class="options-radio-group">
                 ${s4.diagnosisOptions.map(opt => `
                   <label class="radio-card ${this.studentInputs.step4.diagnosisId === opt.id ? 'selected' : ''}">
                     <input type="radio" name="ps10-diag" value="${opt.id}" ${this.studentInputs.step4.diagnosisId === opt.id ? 'checked' : ''} />
-                    <span>${opt.label}</span>
+                    <span lang="en">${opt.label}</span>
                   </label>
                 `).join('')}
               </div>
@@ -1812,15 +1756,13 @@ class TaskEngine {
 
             ${s4.adjustmentQuestionEn ? `
               <div class="adjustment-prompt" style="margin-top: 1rem; margin-bottom: 0.5rem;">
-                <strong>Adjust · ${s4.adjustmentQuestionEn}</strong>
-                ${isVi ? `<div class="text-muted small">${s4.adjustmentQuestionVi}</div>` : ''}
+                <strong>${isVi ? 'Điều chỉnh' : 'Adjust'} · <span lang="en">${s4.adjustmentQuestionEn}</span></strong>
               </div>
             ` : ''}
 
             <div class="revision-input-row">
               <label for="input-revised-time">
                 <strong>${s4.revisionPromptEn || (this.taskConfig.step3.targetParam === 'speed' ? 'Adjusted speed:' : 'Adjusted time:')}</strong>
-                ${isVi && s4.revisionPromptVi ? `<div class="text-muted small">${s4.revisionPromptVi}</div>` : ''}
               </label>
               <div class="input-with-unit">
                 <input type="text" inputmode="decimal" id="input-revised-time" class="input-field" placeholder="" value="${this.studentInputs.step4.revisedTime || ''}" />
@@ -1957,17 +1899,17 @@ class TaskEngine {
 
     modal.innerHTML = `
       <div class="modal-card completion-card animate-scale-up" style="position: relative;">
-        <button type="button" class="btn-close-modal completion-close-btn" id="btn-close-completion" aria-label="Close">✕</button>
+        <button type="button" class="btn-close-modal completion-close-btn" id="btn-close-completion" aria-label="${isVi ? 'Đóng' : 'Close'}">✕</button>
         <div class="completion-header">
           <div class="completion-trophy">🏆</div>
-          <h2 class="completion-title">${isVi ? 'Hoàn Thành Xuất Sắc!' : 'Mission Accomplished!'}</h2>
-          <p class="completion-sub"><strong>${this.taskConfig.title}</strong><br>Target Reached · ${this.lastRunResult?.finalDist.toLocaleString('en-US')} m<br>${isVi ? 'Bạn đã giải quyết vấn đề thành công và kiểm chứng chính xác trên robot!' : 'You solved the problem and verified the result with the robot!'}</p>
+          <h2 class="completion-title">${isVi ? 'Nhiệm vụ đã hoàn thành' : 'Mission Accomplished!'}</h2>
+          <p class="completion-sub"><strong>${window.I18N.taskTitle(this.taskConfig.id, this.taskConfig.title)}</strong><br>${window.I18N.t('track_result_match')} · ${this.lastRunResult?.finalDist.toLocaleString('en-US')} m<br>${isVi ? 'Bạn đã giải quyết vấn đề thành công và kiểm chứng chính xác trên robot!' : 'You solved the problem and verified the result with the robot!'}</p>
         </div>
 
         <!-- Bảng hiển thị điểm số & đánh giá sao -->
         <div class="completion-score-hero">
           <div class="completion-stars-banner" title="${starsCount} ${isVi ? 'Sao' : 'Stars'}">${starString}</div>
-          <div class="completion-score-number">${totalScore} <span class="pts-unit">pts</span></div>
+          <div class="completion-score-number">${totalScore} <span class="pts-unit">${isVi ? 'điểm' : 'pts'}</span></div>
           <div class="completion-feedback-text">${this.escapeHtml(feedbackMsg)}</div>
         </div>
 
@@ -1994,17 +1936,17 @@ class TaskEngine {
           </div>
           <div class="stat-card">
             <span class="stat-num">${attempts}</span>
-            <span class="stat-lbl">${isVi ? 'Lần thử nghiệm' : 'Total Attempts'}</span>
+            <span class="stat-lbl">${isVi ? 'Tổng số lần thử' : 'Total Attempts'}</span>
           </div>
           <div class="stat-card">
             <span class="stat-num">${totalEvents}</span>
-            <span class="stat-lbl">${isVi ? 'Hành động học tập' : 'Learning Activities'}</span>
+            <span class="stat-lbl">${isVi ? 'Hoạt động học tập' : 'Learning Activities'}</span>
           </div>
         </div>
 
         <div class="completion-guidance">
           <section class="completion-next-card">
-            <span class="completion-guidance-label">${isVi ? 'CHẶNG TIẾP THEO' : 'NEXT MISSION'}</span>
+            <span class="completion-guidance-label">${isVi ? 'NHIỆM VỤ TIẾP THEO' : 'NEXT MISSION'}</span>
             <h3>${nextChallenge.title}</h3>
             <p class="completion-next-subtitle">${nextChallenge.subtitle}</p>
             <p>${nextChallenge.description}</p>
@@ -2012,7 +1954,7 @@ class TaskEngine {
           <section class="completion-practice-card">
             <div class="completion-practice-heading">
               <span>✨</span>
-              <h3>${isVi ? 'Luyện thêm' : 'Practice Next'}</h3>
+              <h3>${isVi ? 'Luyện tập tiếp' : 'Practice Next'}</h3>
             </div>
             <div class="completion-practice-list">
               ${practiceRecommendations.map(item => `
@@ -2027,7 +1969,7 @@ class TaskEngine {
 
         <div class="completion-actions">
           <button type="button" class="btn-primary btn-feedback-hero" id="btn-view-feedback">
-            📋 ${isVi ? 'Xem Nhận Xét Đánh Giá (View Feedback) ➔' : 'View Process Feedback ➔'}
+            📋 ${isVi ? 'Xem phản hồi quá trình ➔' : 'View Process Feedback ➔'}
           </button>
           <div class="completion-sub-actions">
             <button type="button" class="btn-secondary" id="btn-view-journal">

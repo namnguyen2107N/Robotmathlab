@@ -34,10 +34,10 @@ window.Task3New = {
     promptEn: 'Identify the given conditions and unit conversions from the mission briefing:',
     promptVi: 'Xác định các dữ kiện và phép đổi đơn vị từ đề bài:',
     fields: [
-      { key: 'distance_km', label: 'Distance (km)', unit: 'km', expected: 1.5 },
-      { key: 'distance_m', label: 'Convert to meters', unit: 'm', expected: 1500 },
-      { key: 'time_min', label: 'Time in minutes', unit: 'min', expected: 5 },
-      { key: 'time_s', label: 'Convert to seconds', unit: 's', expected: 300 }
+      { key: 'distance_km', label: 'Distance (km)', labelVi: 'Quãng đường (km)', unit: 'km', expected: 1.5 },
+      { key: 'distance_m', label: 'Convert to meters', labelVi: 'Quy đổi sang mét', unit: 'm', expected: 1500 },
+      { key: 'time_min', label: 'Time in minutes', labelVi: 'Thời gian theo phút', unit: 'min', expected: 5 },
+      { key: 'time_s', label: 'Convert to seconds', labelVi: 'Quy đổi sang giây', unit: 's', expected: 300 }
     ],
     targetQuestionEn: 'What is the target quantity you need to calculate for this mission?',
     targetQuestionVi: 'Đại lượng nào cần phải tính toán trong nhiệm vụ này?',

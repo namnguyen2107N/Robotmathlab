@@ -24,6 +24,7 @@ class MathHints {
     modal.querySelector('.modal-title').innerText = t('hints_title');
     modal.querySelector('.modal-subtitle').innerText = t('hints_subtitle');
     modal.querySelector('.hints-intro-note').innerText = t('hints_intro');
+    modal.querySelector('#btn-close-hints').ariaLabel = window.I18N?.isVietnamese() ? 'Đóng gợi ý' : 'Close hints';
     this.renderHintCards();
   }
 
@@ -48,13 +49,9 @@ class MathHints {
   updateHintBadge() {
     const btn = document.getElementById('btn-open-hints');
     if (btn) {
-      if (this.unlockedLevel > 0) {
-        btn.classList.add('has-unlocked');
-        btn.innerHTML = `💡 Hint (${this.unlockedLevel}/3)`;
-      } else {
-        btn.classList.remove('has-unlocked');
-        btn.innerHTML = `💡 Hint`;
-      }
+      const label = window.I18N?.t('btn_hint') || '💡 Hint';
+      btn.classList.toggle('has-unlocked', this.unlockedLevel > 0);
+      btn.textContent = this.unlockedLevel ? `${label} (${this.unlockedLevel}/3)` : label;
     }
   }
 
@@ -80,7 +77,7 @@ class MathHints {
                 <small class="modal-subtitle">${t('hints_subtitle')}</small>
               </div>
             </div>
-            <button type="button" class="btn-close-modal" id="btn-close-hints">&times;</button>
+            <button type="button" class="btn-close-modal" id="btn-close-hints" aria-label="${window.I18N?.isVietnamese() ? 'Đóng gợi ý' : 'Close hints'}">&times;</button>
           </div>
           <div class="hints-intro-note">
             ${t('hints_intro')}
@@ -151,19 +148,19 @@ class MathHints {
     const tiers = [
       { 
         level: 1, 
-        tag: isVi ? 'Level 1: Gợi ý tư duy' : 'Level 1: Conceptual Thinking', 
+        tag: isVi ? 'Mức 1: Gợi ý tư duy' : 'Level 1: Conceptual Thinking',
         icon: '🌱', 
         desc: isVi ? 'Định hướng suy nghĩ bản chất' : 'Guiding key concepts' 
       },
       { 
         level: 2, 
-        tag: isVi ? 'Level 2: Công thức & Phương pháp' : 'Level 2: Formula & Strategy', 
+        tag: isVi ? 'Mức 2: Công thức & Phương pháp' : 'Level 2: Formula & Strategy',
         icon: '📐', 
         desc: isVi ? 'Mối quan hệ toán học' : 'Mathematical relationships' 
       },
       { 
         level: 3, 
-        tag: isVi ? 'Level 3: Hướng dẫn chi tiết' : 'Level 3: Concrete Calculation', 
+        tag: isVi ? 'Mức 3: Hướng dẫn chi tiết' : 'Level 3: Concrete Calculation',
         icon: '🎯', 
         desc: isVi ? 'Phép tính cụ thể' : 'Step-by-step arithmetic' 
       }
@@ -193,7 +190,7 @@ class MathHints {
           </div>
           ${isUnlocked && hint ? `
             <div class="hint-tier-content animate-slide-down">
-              <div class="hint-text" lang="${isVi ? 'vi' : 'en'}">${isVi ? hint.vi : hint.en}</div>
+              <div class="hint-text" lang="en">${hint.en}</div>
             </div>
           ` : ''}
         </div>

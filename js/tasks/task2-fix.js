@@ -38,9 +38,9 @@ window.Task2Fix = {
     promptEn: 'Identify the given quantities and unit conversions from the problem:',
     promptVi: 'Xác định các dữ kiện và phép đổi đơn vị từ đề bài:',
     fields: [
-      { key: 'distance_km', label: 'Given Distance (km)', unit: 'km', expected: 1.2 },
-      { key: 'distance_m', label: 'Convert to meters', unit: 'm', expected: 1200 },
-      { key: 'speed', label: 'Speed (v)', unit: 'm/s', expected: 4 }
+      { key: 'distance_km', label: 'Given Distance (km)', labelVi: 'Quãng đường đã cho (km)', unit: 'km', expected: 1.2 },
+      { key: 'distance_m', label: 'Convert to meters', labelVi: 'Quy đổi sang mét', unit: 'm', expected: 1200 },
+      { key: 'speed', label: 'Speed (v)', labelVi: 'Vận tốc (v)', unit: 'm/s', expected: 4 }
     ],
     targetQuestionEn: 'What is the required target quantity and unit to find?',
     targetQuestionVi: 'Đại lượng và đơn vị cần tìm trong đề bài là gì?',

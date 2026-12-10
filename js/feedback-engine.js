@@ -255,11 +255,11 @@
       ];
 
       // 2. Performance Quality & Autonomy
-      let autonomyLevel = isVi ? 'Tự chủ cao (High Autonomy)' : 'High Autonomy';
+      let autonomyLevel = isVi ? 'Tự chủ cao' : 'High Autonomy';
       if (maxHintLevel >= 3 || hintsOpened.length >= 3) {
-        autonomyLevel = isVi ? 'Cần giàn giáo nhiều mức (Extensive Scaffolding)' : 'Extensively Scaffolded';
+        autonomyLevel = isVi ? 'Cần giàn giáo nhiều mức' : 'Extensively Scaffolded';
       } else if (maxHintLevel > 0 || vocabWords.length > 0) {
-        autonomyLevel = isVi ? 'Tự chủ có hỗ trợ hợp lý (Guided Autonomy)' : 'Guided Autonomy';
+        autonomyLevel = isVi ? 'Tự chủ có hỗ trợ hợp lý' : 'Guided Autonomy';
       }
 
       // 3. Observed Difficulties & Remediation
@@ -442,12 +442,12 @@
         return {
           targetTaskId: 'task2-fix',
           badge: isVi ? 'Thử thách tiếp theo' : 'Next Mission',
-          title: isVi ? 'Nhiệm vụ 2: Chuyến đi bất ngờ' : 'Task 2: The Unexpected Journey',
+          title: window.I18N.taskTitle('task2-fix', 'Task 2: The Unexpected Journey', isVi ? 'vi' : 'en'),
           subtitle: isVi ? 'Kiểm tra, phát hiện, giải thích và điều chỉnh' : 'Check, detect, explain, and adjust',
           description: isVi
             ? 'Quan sát kết quả mô phỏng, đối chiếu với mục tiêu và tự quyết định cách kiểm tra phương án.'
             : 'Observe the simulation, compare it with the goal, and decide how to review the plan.',
-          actionText: isVi ? 'Bắt đầu Nhiệm vụ 2 ➔' : 'Start Mission 2 ➔'
+          actionText: isVi ? 'Bắt đầu nhiệm vụ 2 ➔' : 'Start Mission 2 ➔'
         };
       }
 
@@ -455,12 +455,12 @@
         return {
           targetTaskId: 'task3-new',
           badge: isVi ? 'Thử thách nâng cao' : 'Advanced Mission',
-          title: isVi ? 'Nhiệm vụ 3: Thử thách đúng giờ' : 'Task 3: The On-Time Challenge',
+          title: window.I18N.taskTitle('task3-new', 'Task 3: The On-Time Challenge', isVi ? 'vi' : 'en'),
           subtitle: isVi ? 'Thích ứng điều kiện mới, lập kế hoạch và hoàn thành' : 'Adapt to new conditions, re-plan, and succeed',
           description: isVi
             ? 'Luyện đổi đơn vị và xác định vận tốc khi đã biết quãng đường cùng thời gian.'
             : 'Practice unit conversions and find speed when distance and time are given.',
-          actionText: isVi ? 'Bắt đầu Nhiệm vụ 3 ➔' : 'Start Mission 3 ➔'
+          actionText: isVi ? 'Bắt đầu nhiệm vụ 3 ➔' : 'Start Mission 3 ➔'
         };
       }
 
@@ -487,6 +487,7 @@
       const lang = window.I18N ? window.I18N.currentLang : 'en';
       const isVi = lang === 'vi';
       const analysis = this.analyzeSession(session, lang);
+      const statusLabels = { Optimal: 'Tốt', 'Needs Reinforcement': 'Cần củng cố', Scaffolded: 'Có hỗ trợ', Completed: 'Đã hoàn thành', Guided: 'Có hướng dẫn' };
 
       let modal = document.getElementById('feedback-diagnostic-modal');
       if (!modal) {
@@ -502,18 +503,19 @@
           <!-- Header -->
           <div class="feedback-modal-header">
             <div class="fb-header-left">
-              <span class="fb-badge">📊 ${isVi ? 'Nhận Xét & Đánh Giá Quá Trình' : 'Process Diagnostic Feedback'}</span>
+              <span class="fb-badge">📊 ${isVi ? 'Phản hồi quá trình' : 'Process Diagnostic Feedback'}</span>
               <h2 class="fb-title" id="fb-title">
                 ${isVi ? 'Báo Cáo Phản Hồi Học Tập Toàn Diện' : 'Comprehensive Learning Feedback Report'}
               </h2>
               <div class="fb-meta-row">
+                ${session?.taskId ? `<span class="fb-meta-item">${window.I18N.taskTitle(session.taskId)}</span>` : ''}
                 <span class="fb-meta-item">🧑‍🎓 <strong>${analysis.metrics.studentName}</strong></span>
                 <span class="fb-meta-item">⏱️ ${analysis.metrics.totalTimeSec} s</span>
                 <span class="fb-meta-item">🔄 ${analysis.metrics.totalAttempts} ${isVi ? 'lần thử' : 'trials'}</span>
                 ${analysis.metrics.vocabWords.length > 0 ? `<span class="fb-meta-item">📖 ${analysis.metrics.vocabWords.length} ${isVi ? 'từ tra cứu' : 'words looked up'}</span>` : ''}
               </div>
             </div>
-            <button type="button" class="btn-close-modal" id="btn-close-feedback" aria-label="Close">✕</button>
+            <button type="button" class="btn-close-modal" id="btn-close-feedback" aria-label="${isVi ? 'Đóng' : 'Close'}">✕</button>
           </div>
 
           <!-- Multi-Stakeholder Tabs -->
@@ -607,7 +609,7 @@
                 </div>
                 <div class="t-stat">
                   <span class="t-label">${isVi ? 'Mức gợi ý cao nhất' : 'Max Hint Level'}</span>
-                  <strong class="t-val">${analysis.teacher.maxHintLevel > 0 ? `Level ${analysis.teacher.maxHintLevel}` : (isVi ? 'Không dùng' : 'None')}</strong>
+                  <strong class="t-val">${analysis.teacher.maxHintLevel > 0 ? `${isVi ? 'Mức' : 'Level'} ${analysis.teacher.maxHintLevel}` : (isVi ? 'Không dùng' : 'None')}</strong>
                 </div>
                 <div class="t-stat">
                   <span class="t-label">${isVi ? 'Từ tra cứu' : 'Vocab Lookups'}</span>
@@ -633,7 +635,7 @@
                       ${analysis.teacher.indicators.map(ind => `
                         <tr>
                           <td><strong>${ind.activity}</strong></td>
-                          <td><span class="badge-status ${ind.status === 'Optimal' ? 'status-opt' : 'status-guided'}">${ind.status}</span></td>
+                          <td><span class="badge-status ${ind.status === 'Optimal' ? 'status-opt' : 'status-guided'}">${isVi ? statusLabels[ind.status] : ind.status}</span></td>
                           <td>${ind.details}</td>
                         </tr>
                       `).join('')}

@@ -281,7 +281,7 @@
     return `
       <div class="rml-auth-field ${extraClass}" id="field-wrap-${id}">
         <label for="${id}">${escapeHtml(label)}</label>
-        <input id="${id}" name="${name}" type="${type}" autocomplete="${autocomplete}" />
+        <input id="${id}" name="${name}" type="${type}" inputmode="text" autocomplete="${autocomplete}" spellcheck="false" />
         ${hint ? `<small>${escapeHtml(hint)}</small>` : ''}
       </div>
     `;
@@ -294,7 +294,7 @@
         <span>${escapeHtml(t.orSocial)}</span>
       </div>
       <div class="rml-social-grid">
-        <button type="button" class="rml-social-btn rml-social-google" data-social="google" title="Sign in with Google">
+        <button type="button" class="rml-social-btn rml-social-google" data-social="google" title="${getCurrentLang() === 'vi' ? 'Đăng nhập bằng Google' : 'Sign in with Google'}">
           <svg class="rml-social-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -399,10 +399,10 @@
     }
 
     container.innerHTML = `
-      <div class="splash-auth-card rml-auth-card" role="region" aria-label="Sign in to Robot Math Lab or create an account">
+      <div class="splash-auth-card rml-auth-card" role="region" aria-label="${escapeHtml(t.title)}">
         <h2 id="rml-auth-title" class="rml-auth-title sr-only">${escapeHtml(t.title)}</h2>
 
-        <div class="rml-auth-tabs" role="tablist" aria-label="Login or register">
+        <div class="rml-auth-tabs" role="tablist" aria-label="${escapeHtml(t.loginTab)} / ${escapeHtml(t.registerTab)}">
           <button type="button" class="rml-auth-tab ${state.mode === 'login' ? 'active' : ''}" data-tab="login" role="tab" aria-selected="${state.mode === 'login'}">${escapeHtml(t.loginTab)}</button>
           <button type="button" class="rml-auth-tab ${state.mode === 'register' ? 'active' : ''}" data-tab="register" role="tab" aria-selected="${state.mode === 'register'}">${escapeHtml(t.registerTab)}</button>
         </div>
@@ -446,11 +446,11 @@
           <div class="rml-auth-row-2">
             <div class="rml-auth-field" id="field-wrap-rml-register-school">
               <label for="rml-register-school">${escapeHtml(t.schoolName)} *</label>
-              <input id="rml-register-school" name="school_name" type="text" placeholder="${escapeHtml(t.schoolNameHint)}" required />
+              <input id="rml-register-school" name="school_name" type="text" inputmode="text" autocomplete="organization" spellcheck="false" placeholder="${escapeHtml(t.schoolNameHint)}" required />
             </div>
             <div class="rml-auth-field" id="field-wrap-rml-register-class">
               <label for="rml-register-class" id="lbl-register-class">${escapeHtml(state.selectedRole === 'teacher' ? t.teacherClass : t.studentClass)} *</label>
-              <input id="rml-register-class" name="class_name" type="text" placeholder="${escapeHtml(state.selectedRole === 'teacher' ? t.teacherClassHint : t.studentClassHint)}" required />
+              <input id="rml-register-class" name="class_name" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="${escapeHtml(state.selectedRole === 'teacher' ? t.teacherClassHint : t.studentClassHint)}" required />
             </div>
           </div>
 
@@ -969,7 +969,7 @@
 
     modal.innerHTML = `
       <div class="rml-auth-modal-card">
-        <button type="button" class="btn-close-auth-modal" id="btn-close-auth-modal" aria-label="Close">✕</button>
+        <button type="button" class="btn-close-auth-modal" id="btn-close-auth-modal" aria-label="${isVi ? 'Đóng' : 'Close'}">✕</button>
         <div id="rml-modal-auth-mount"></div>
       </div>
     `;
@@ -1018,7 +1018,7 @@
     const classroomId = account.classroomId ? escapeHtml(account.classroomId) : '';
 
     mount.innerHTML = `
-      <div class="splash-welcome-card" role="region" aria-label="Account profile">
+      <div class="splash-welcome-card" role="region" aria-label="${lang === 'vi' ? 'Hồ sơ tài khoản' : 'Account profile'}">
         <div class="splash-welcome-header">
           <div class="splash-welcome-avatar" aria-hidden="true">${roleIcon}</div>
           <div class="splash-welcome-info">
@@ -1038,9 +1038,9 @@
         <!-- Big Tactile 3D START Action Button -->
         <div class="signboard-btn-wrap">
           <button id="btn-splash-start" class="btn-start grand-start-btn animate-arcade-pulse" type="button"
-            aria-label="Start learning">
+            aria-label="${lang === 'vi' ? 'Bắt đầu học' : 'Start learning'}">
             <span class="start-arrow-l">▶</span>
-            <span class="start-btn-text">START</span>
+            <span class="start-btn-text">${lang === 'vi' ? 'BẮT ĐẦU' : 'START'}</span>
             <span class="start-arrow-r">◀</span>
           </button>
         </div>
@@ -1285,6 +1285,21 @@
     }
   }
 
+  function refreshGateLanguage(mount, isModal) {
+    // Keep unfinished sign-in and registration fields in this form only.
+    const fields = Array.from(mount.querySelectorAll('form input[name]'), input => ({
+      form: input.form.id, name: input.name, value: input.value, checked: input.checked
+    }));
+    renderGate(mount, isModal);
+    for (const field of fields) {
+      const input = mount.querySelector('#' + field.form)?.elements.namedItem(field.name);
+      if (input) {
+        input.value = field.value;
+        if (input.type === 'checkbox') input.checked = field.checked;
+      }
+    }
+  }
+
   window.addEventListener('languageChanged', () => {
     syncHeaderAuthText();
     if (state.authenticated && state.account) {
@@ -1293,12 +1308,12 @@
     } else {
       const splashMount = getMount();
       if (splashMount) {
-        renderGate(splashMount, false);
+        refreshGateLanguage(splashMount, false);
       }
     }
     const modalMount = document.getElementById('rml-modal-auth-mount');
     if (modalMount) {
-      renderGate(modalMount, true);
+      refreshGateLanguage(modalMount, true);
     }
   });
 

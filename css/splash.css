@@ -567,6 +567,74 @@
   pointer-events: auto;
 }
 
+.splash-language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 5px 11px;
+  border: 2px solid #454078;
+  border-radius: 22px 22px 22px 10px;
+  background: #fff9e9;
+  box-shadow: 0 3px 0 #454078;
+  color: #302c58;
+  font: 800 0.875rem/1.2 'Be Vietnam Pro', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.splash-language-bot {
+  position: relative;
+  width: 23px;
+  height: 17px;
+  border: 2px solid #454078;
+  border-radius: 6px;
+  background: #a4eddd;
+  box-sizing: border-box;
+}
+
+/* Sparky's antenna, eyes and smile. */
+.splash-language-bot::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 7px;
+  width: 5px;
+  height: 5px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background: #f5b942;
+  box-shadow: 0 0 0 1px #454078, 0 3px 0 -1px #454078;
+}
+
+.splash-language-bot::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 3px;
+  height: 4px;
+  border-radius: 50%;
+  background: #302c58;
+  box-shadow: 10px 0 #302c58;
+}
+
+.splash-language-bot i {
+  position: absolute;
+  bottom: 2px;
+  left: 7px;
+  width: 5px;
+  height: 3px;
+  border-bottom: 2px solid #302c58;
+  border-radius: 50%;
+}
+
+.splash-language-arrows { color: #62588c; }
+.splash-language:hover { background: #fff0c5; }
+.splash-language:focus-visible { outline: 3px solid #302c58; outline-offset: 4px; }
+.splash-language:active { transform: translateY(2px); box-shadow: 0 1px 0 #454078; }
+
 .btn-splash-tool {
   background: #ffffff;
   color: #334155;

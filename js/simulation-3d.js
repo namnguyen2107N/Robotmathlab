@@ -719,16 +719,20 @@ class Simulation3DEngine {
     top.position.set(0, 3.18, z);
     this.trackGroup.add(top);
 
-    const label = this._makeLabelSprite('START', {
+    const label = this._makeStartLabel();
+    label.position.set(0, 3.85, z);
+    label.scale.set(2.8, 0.9, 1);
+    this.trackGroup.add(label);
+    this._startLabel = label;
+  }
+
+  _makeStartLabel() {
+    return this._makeLabelSprite(window.I18N?.isVietnamese?.() ? 'XUẤT PHÁT' : 'START', {
       color: '#ecfdf5',
       bg: 'rgba(6,95,70,0.9)',
       border: 'rgba(52,211,153,0.95)',
       font: '800 56px "Baloo 2", Arial, sans-serif',
     });
-    label.position.set(0, 3.85, z);
-    label.scale.set(2.8, 0.9, 1);
-    this.trackGroup.add(label);
-    this._startLabel = label;
   }
 
   _createTargetBeacon() {
@@ -825,9 +829,20 @@ class Simulation3DEngine {
 
   /**
    * Rebuild the localized target sign when the student switches language while
-   * the track is open. Distance/START signs are numeric or language-neutral.
+   * the track is open. Numeric distance signs keep the same units.
    */
   refreshLanguage() {
+    if (this._startLabel) {
+      const old = this._startLabel;
+      const start = this._makeStartLabel();
+      start.position.copy(old.position);
+      start.scale.copy(old.scale);
+      this.trackGroup.remove(old);
+      old.material.map.dispose();
+      old.material.dispose();
+      this.trackGroup.add(start);
+      this._startLabel = start;
+    }
     if (!this._targetLabel) return;
     const visible = this._targetLabel.visible;
     const position = this._targetLabel.position.clone();

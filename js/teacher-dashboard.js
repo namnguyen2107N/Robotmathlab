@@ -371,7 +371,7 @@ class TeacherDashboardController {
           <div class="session-history-item">
             <div>
               <div class="session-task-title">
-                ${isSuccess ? '✅' : '⏳'} ${this.escapeHtml(sess.taskTitle || sess.taskId)}
+                ${isSuccess ? '✅' : '⏳'} ${this.escapeHtml(window.I18N.taskTitle(sess.taskId, sess.taskTitle || sess.taskId))}
               </div>
               <div class="session-task-meta">
                 📅 ${dateStr} &bull; ⏱️ ${timeSec} s &bull; 🔄 ${attempts} ${isVi ? 'lần thử' : 'attempts'}

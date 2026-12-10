@@ -280,6 +280,13 @@ form.rml-auth-form[hidden],
   font: inherit;
   font-size: 0.95rem;
   outline: none;
+  position: relative;
+  z-index: 1;
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -webkit-touch-callout: default;
+  caret-color: #2563eb;
   transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
 
@@ -1052,6 +1059,15 @@ form.rml-auth-form[hidden],
   background: #f8fafc;
   font-size: 0.92rem;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, transform 0.16s ease;
+  pointer-events: auto !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  caret-color: #4f46e5;
+}
+
+.rml-auth-field input:disabled,
+.rml-auth-field input[readonly] {
+  pointer-events: none !important;
 }
 
 .splash-auth-mount .rml-auth-field input:focus {

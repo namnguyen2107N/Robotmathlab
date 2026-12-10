@@ -50,7 +50,7 @@ class RankingController {
             </a>
             ${isTeacher ? `
               <a href="#teacher" class="btn-return-start" id="btn-ranking-back-teacher" style="background: #3730a3; color: #ffffff; border-color: #312e81;">
-                👨‍🏫 ${isVi ? 'Dashboard Giáo Viên' : 'Teacher Dashboard'}
+                👨‍🏫 ${isVi ? 'Bảng điều khiển giáo viên' : 'Teacher Dashboard'}
               </a>
             ` : ''}
           </div>
@@ -62,13 +62,13 @@ class RankingController {
             🌟 ${isVi ? 'Tổng Điểm' : 'Overall'}
           </button>
           <button type="button" class="btn-rank-tab ${category === 'task1-reach' ? 'active' : ''}" data-cat="task1-reach">
-            🎯 ${isVi ? 'Bài 1: Đến Đích' : 'Task 1: Reach the Goal'}
+            🎯 ${window.I18N.t('task1_title')}
           </button>
           <button type="button" class="btn-rank-tab ${category === 'task2-fix' ? 'active' : ''}" data-cat="task2-fix">
-            🔧 ${isVi ? 'Bài 2: Bất Ngờ' : 'Task 2: The Unexpected Journey'}
+            🔧 ${window.I18N.t('task2_title')}
           </button>
           <button type="button" class="btn-rank-tab ${category === 'task3-new' ? 'active' : ''}" data-cat="task3-new">
-            ⏱️ ${isVi ? 'Bài 3: Đúng Giờ' : 'Task 3: The On-Time Challenge'}
+            ⏱️ ${window.I18N.t('task3_title')}
           </button>
         </div>
 

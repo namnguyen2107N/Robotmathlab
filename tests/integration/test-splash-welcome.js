@@ -195,39 +195,8 @@ exploreBtn.appendChild(exploreBtnText);
 const robotEl = new MockElement('div', 'splash-robot');
 robotWrapper.appendChild(robotEl);
 
-const langSelect = new MockElement('div', '');
-langSelect.className = 'splash-lang-select grand-lang-select';
-splashScreen.appendChild(langSelect);
-
-const viOpt = new MockElement('div', '');
-viOpt.className = 'lang-option active';
-viOpt.setAttribute('data-lang', 'vi');
-langSelect.appendChild(viOpt);
-
-const viFlag = new MockElement('span', '');
-viFlag.className = 'lang-flag';
-viFlag.innerText = 'VIE';
-viOpt.appendChild(viFlag);
-
-const viText = new MockElement('span', '');
-viText.className = 'lang-text';
-viText.innerText = 'TIẾNG VIỆT';
-viOpt.appendChild(viText);
-
-const enOpt = new MockElement('div', '');
-enOpt.className = 'lang-option';
-enOpt.setAttribute('data-lang', 'en');
-langSelect.appendChild(enOpt);
-
-const enFlag = new MockElement('span', '');
-enFlag.className = 'lang-flag';
-enFlag.innerText = 'EN';
-enOpt.appendChild(enFlag);
-
-const enText = new MockElement('span', '');
-enText.className = 'lang-text';
-enText.innerText = 'ENGLISH';
-enOpt.appendChild(enText);
+const switchLanguage = new MockElement('button', 'btn-splash-language');
+splashScreen.appendChild(switchLanguage);
 
 const startBtn = new MockElement('button', 'btn-splash-start');
 splashScreen.appendChild(startBtn);
@@ -254,7 +223,6 @@ global.TaskEngine = class MockTaskEngine {
 };
 
 const app = new AppController();
-app.init();
 
 // Verify initial state: welcome board is hidden
 if (!welcomeBoard.classList.contains('hidden')) {
@@ -262,11 +230,14 @@ if (!welcomeBoard.classList.contains('hidden')) {
 }
 console.log('✓ Initial state: Welcome board is hidden');
 
-// Verify VIE and EN text badges exist in DOM
-if (viFlag.innerText !== 'VIE' || enFlag.innerText !== 'EN') {
-  throw new Error('Language flag badges must contain VIE and EN');
+// Check the shipped markup as well as the bound control.
+for (const id of ['btn-splash-language', 'btn-lang-en', 'btn-lang-vi', 'btn-settings-lang-en', 'btn-settings-lang-vi']) {
+  if (!html.includes(`id="${id}"`)) throw new Error('Missing language control: ' + id);
 }
-console.log('✓ Verified typography text: VIE and EN tags present with .lang-flag styling');
+switchLanguage.click();
+if (window.I18N.currentLang !== 'vi') throw new Error('Start screen switch must select Vietnamese');
+switchLanguage.click();
+if (window.I18N.currentLang !== 'en') throw new Error('Start screen switch must return to English');
 
 // Click on Robot Sparky
 robotEl.click();

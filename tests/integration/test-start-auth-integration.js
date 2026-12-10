@@ -310,9 +310,8 @@ async function testStartScreenAuth() {
   console.log('✓ Verified: Logout smoothly restores Login & Register forms with School & Class fields');
   console.log('✓ Verified: Only Google social login is active (GitHub removed as requested)');
 
-  // The auth gate uses the same English interface as the missions.
+  // The auth gate renders in the selected interface language.
   assert.ok(mountEl.innerHTML.includes('Sign in'));
-  assert.ok(!mountEl.innerHTML.includes('id="rml-auth-lang"'));
   assert.ok(!mountEl.innerHTML.includes('Firebase Realtime:'));
 
   // Test 7: Post-logout Login Modal Overlay & Registration flow

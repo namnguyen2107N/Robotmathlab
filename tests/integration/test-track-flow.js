@@ -262,8 +262,8 @@ function assertHintLanguage(task, unlockedLevels) {
     window.MathHints.updateLanguage();
     const content = document.getElementById('hints-level-list').innerHTML;
     for (const hint of task.hints.slice(0, unlockedLevels)) {
-      if (!content.includes(hint[lang]) || content.includes(hint[lang === 'en' ? 'vi' : 'en'])) {
-        throw new Error(`${task.id}: Hint does not show only ${lang} content`);
+      if (!content.includes(hint.en) || content.includes(hint.vi)) {
+        throw new Error(`${task.id}: Hint does not show English content in the ${lang} interface`);
       }
     }
     if (content.includes('🇬🇧') || content.includes('🇻🇳')) {

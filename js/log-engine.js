@@ -388,15 +388,9 @@ class LogEngine {
       // Legacy unfinished sessions only provide evidence up to their last event.
       return session.events?.at(-1)?.relativeTimeMs ?? (session.summary?.totalTimeSeconds || 0) * 1000;
     };
-    const taskTitle = (session) => {
-      const titles = {
-        'task1-reach': isVi ? 'Nhiệm vụ 1: Hành trình đến đích' : 'Task 1: Reach the Goal',
-        'task2-fix': isVi ? 'Nhiệm vụ 2: Chuyến đi bất ngờ' : 'Task 2: The Unexpected Journey',
-        'task3-new': isVi ? 'Nhiệm vụ 3: Thử thách đúng giờ' : 'Task 3: The On-Time Challenge'
-      };
-      return titles[session.taskId] || session.taskTitle || (isVi ? 'Buổi học' : 'Learning session');
-    };
+    const taskTitle = (session) => window.I18N.taskTitle(session.taskId, session.taskTitle || (isVi ? 'Phiên hoạt động' : 'Learning session'));
     const eventTitles = isVi ? {
+      SIMULATION_START: 'Robot bắt đầu chạy', SIMULATION_RESET: 'Đặt lại mô phỏng', SIMULATION_PAUSE: 'Tạm dừng mô phỏng',
       SESSION_STARTED: 'Bắt đầu nhiệm vụ', SESSION_COMPLETED: 'Hoàn thành nhiệm vụ', STEP_TRANSITION: 'Cập nhật tiến trình',
       STEP1_MISMATCH: 'Kiểm tra dữ kiện chưa khớp', STEP2_MISTAKE: 'Thử công thức hoặc phép tính khác',
       INPUT_VALIDATION_FAILED: 'Thiếu hoặc chưa hợp lệ', PS1: 'Xác định dữ kiện',
@@ -404,7 +398,7 @@ class LogEngine {
       PS4: 'Chọn công thức', PS5: 'Tính toán kế hoạch', PS6: 'Cài đặt thông số robot',
       PS7: 'Quan sát kết quả mô phỏng', PS8: 'Kiểm tra kết quả', PS9: 'Nhận diện độ lệch',
       PS10: 'Điều chỉnh phương án', PS11: 'Chạy lại và xác minh',
-      HINT_REQUESTED: 'Mở gợi ý', VOCAB_LOOKUP: 'Tra từ vựng',
+      PREMATURE_NEXT_BLOCKED: 'Cần hoàn tất bước hiện tại', HINT_OPENED: 'Mở gợi ý', HINT_REQUESTED: 'Xem một mức gợi ý', VOCAB_LOOKUP: 'Tra từ vựng',
       TASK_REFLECTION: 'Ghi lại suy ngẫm', PS8_RESPONSE: 'Trả lời kiểm tra kết quả',
       JOURNAL_VIEWED: 'Mở nhật ký học tập'
     } : {
@@ -433,7 +427,7 @@ class LogEngine {
           <span class="journal-session-copy">
             <strong>${escapeHtml(taskTitle(session))}</strong>
             <span>${escapeHtml(formatDate(session.startedAt))}</span>
-            <small>${attempts} ${isVi ? 'lần chạy' : 'runs'} · ${session.events?.length || 0} ${isVi ? 'hoạt động' : 'events'} · ${formatElapsed(sessionDurationMs(session))}</small>
+            <small>${attempts} ${isVi ? 'lần chạy robot' : 'runs'} · ${session.events?.length || 0} ${isVi ? 'sự kiện' : 'events'} · ${formatElapsed(sessionDurationMs(session))}</small>
           </span>
         </button>
       `;
@@ -445,6 +439,41 @@ class LogEngine {
       return Object.fromEntries(Object.entries(value)
         .filter(([key]) => !key.toLowerCase().includes('step'))
         .map(([key, nestedValue]) => [key, removeStepFields(nestedValue)]));
+    };
+
+    const detailLabels = {
+      taskId: 'Mã nhiệm vụ', taskTitle: 'Tên nhiệm vụ', studentName: 'Học sinh', reason: 'Thao tác',
+      validSpeed: 'Vận tốc hợp lệ', validTime: 'Thời gian hợp lệ', missingValues: 'Thiếu dữ kiện',
+      missingTarget: 'Thiếu đại lượng cần tìm', missingFormula: 'Thiếu công thức', missingCalculation: 'Thiếu kết quả',
+      mismatches: 'Dữ kiện chưa khớp', enteredData: 'Dữ kiện đã nhập', selectedTarget: 'Đại lượng đã chọn',
+      field: 'Trường', entered: 'Giá trị đã nhập', expected: 'Giá trị dự kiến', fields: 'Dữ kiện',
+      target: 'Đại lượng cần tìm', targetQuantity: 'Đại lượng cần tìm', distance: 'Quãng đường (m)',
+      distance_m: 'Quãng đường (m)', distance_km: 'Quãng đường (km)', time_min: 'Thời gian (phút)',
+      time_s: 'Thời gian (s)', speed: 'Vận tốc (m/s)', time: 'Thời gian (s)', formulaId: 'Mã công thức',
+      formula: 'Công thức', formulaCorrect: 'Công thức đúng', correct: 'Chính xác', calcVal: 'Kết quả tính',
+      calculationResult: 'Kết quả tính', expectedResult: 'Kết quả dự kiến', matchesExpected: 'Khớp với kết quả dự kiến',
+      attempt: 'Lần chạy', actualDistance: 'Quãng đường thực tế (m)', targetDistance: 'Quãng đường mục tiêu (m)',
+      expectedDistance: 'Quãng đường dự kiến (m)', discrepancy: 'Độ lệch (m)', meetsRequirement: 'Đạt mục tiêu',
+      valid: 'Hợp lệ', accurate: 'Nhận xét chính xác', response: 'Câu trả lời', discrepancyId: 'Quan sát đã chọn',
+      diagnosisId: 'Nguyên nhân đã chọn', revisedTime: 'Thời gian điều chỉnh (s)', revisedSpeed: 'Vận tốc điều chỉnh (m/s)',
+      reflection: 'Giải thích của học sinh', finalSuccess: 'Hoàn thành mục tiêu', totalAttempts: 'Tổng số lần thử',
+      totalTimeSeconds: 'Thời lượng (s)', score: 'Điểm', stars: 'Số sao', simTime: 'Thời gian mô phỏng (s)',
+      robots: 'Robot', id: 'Mã', v: 'Vận tốc (m/s)', word: 'Từ vựng', vi: 'Nghĩa tiếng Việt',
+      level: 'Mức', hintTitle: 'Gợi ý', timestamp: 'Thời gian'
+    };
+    const formatDetail = (key, value) => {
+      if (key === 'taskTitle') return taskTitle(selected);
+      if (key === 'timestamp') return formatDate(value);
+      if (typeof value === 'boolean') return value ? 'Có' : 'Không';
+      if (typeof value === 'number') return value.toLocaleString('en-US', { maximumSignificantDigits: 15 });
+      if (Array.isArray(value)) return value.map(item => formatDetail('', item)).join('\n');
+      if (value && typeof value === 'object') {
+        return Object.entries(value).map(([name, item]) =>
+          `${detailLabels[name] || name}: ${formatDetail(name, item)}`
+        ).join('\n');
+      }
+      if (key === 'reason') return ({ START: 'Bắt đầu', NEXT: 'Tiếp tục', BACK: 'Quay lại', NORMAL: 'Tiếp tục' })[value] || value;
+      return String(value ?? '');
     };
 
     const timeline = selected ? eventList.map(event => {
@@ -466,8 +495,8 @@ class LogEngine {
             <h4>${escapeHtml(title)}</h4>
             ${hasDetails ? `
               <details class="journal-event-details">
-                <summary>${isVi ? 'Xem chi tiết' : 'View details'}</summary>
-                <pre>${escapeHtml(JSON.stringify(data, null, 2))}</pre>
+                <summary>${isVi ? 'Chi tiết sự kiện' : 'View details'}</summary>
+                <pre>${escapeHtml(isVi ? formatDetail('', data) : JSON.stringify(data, null, 2))}</pre>
               </details>
             ` : ''}
           </div>
@@ -482,7 +511,7 @@ class LogEngine {
         <header class="learning-journal-header">
           <div>
             <span class="journal-eyebrow">${isVi ? 'HÀNH TRÌNH HỌC TẬP' : 'LEARNING JOURNEY'}</span>
-            <h2 id="learning-journal-title">📒 ${isVi ? 'Nhật ký tương tác' : 'Activity Journal'}</h2>
+            <h2 id="learning-journal-title">📒 ${isVi ? 'Nhật ký hoạt động' : 'Activity Journal'}</h2>
             <p>${isVi ? 'Xem lại hoạt động làm bài, lần chạy robot và gợi ý đã sử dụng.' : 'Review your activity, robot runs, and support used.'}</p>
           </div>
           <button type="button" class="btn-close-modal" data-journal-action="close" aria-label="${isVi ? 'Đóng nhật ký' : 'Close journal'}">✕</button>
@@ -490,7 +519,7 @@ class LogEngine {
         <div class="learning-journal-body">
           <aside class="journal-session-list" aria-label="${isVi ? 'Danh sách buổi học' : 'Learning sessions'}">
             <div class="journal-list-heading">
-              <strong>${isVi ? 'Các buổi học' : 'Sessions'}</strong>
+              <strong>${isVi ? 'Phiên hoạt động' : 'Sessions'}</strong>
               <span>${sessions.length}</span>
             </div>
             ${sessions.length ? sessionCards : `
@@ -510,11 +539,12 @@ class LogEngine {
                   <p>${escapeHtml(selected.studentName || (isVi ? 'Học sinh' : 'Student'))}</p>
                 </div>
                 <div class="journal-detail-stats">
-                  <strong>${eventList.length}</strong><span>${isVi ? 'hoạt động' : 'events'}</span>
-                  <strong>${elapsedLabel}</strong><span>${isVi ? 'phút:giây' : 'min:sec'}</span>
+                  <strong>${selected.summary?.totalAttempts || 0}</strong><span>${isVi ? 'lần chạy robot' : 'robot runs'}</span>
+                  <strong>${eventList.length}</strong><span>${isVi ? 'sự kiện' : 'events'}</span>
+                  <strong>${elapsedLabel}</strong><span>${isVi ? 'Thời lượng (phút:giây)' : 'Duration (min:sec)'}</span>
                 </div>
               </div>
-              ${eventList.length ? `<ol class="journal-timeline">${timeline}</ol>` : `
+              ${eventList.length ? `<h4>${isVi ? 'Dòng thời gian' : 'Timeline'}</h4><ol class="journal-timeline">${timeline}</ol>` : `
                 <div class="journal-empty-state journal-empty-timeline">
                   <span>📝</span>
                   <p>${isVi ? 'Buổi học đã được tạo. Các hoạt động sẽ hiện tại đây.' : 'Session started. Activities will appear here.'}</p>

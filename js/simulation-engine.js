@@ -231,6 +231,10 @@ class SimulationEngine {
   /**
    * Main rendering function
    */
+  refreshLanguage() {
+    this.render();
+  }
+
   render() {
     if (!this.ctx || !this.width) return;
     const ctx = this.ctx;
@@ -300,7 +304,7 @@ class SimulationEngine {
     ctx.fillStyle = '#22C55E';
     ctx.font = 'bold 11px "Lexend", "Nunito", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('START (0m)', startX, h * 0.65 - 8);
+    ctx.fillText(window.I18N?.isVietnamese() ? 'XUẤT PHÁT (0 m)' : 'START (0 m)', startX, h * 0.65 - 8);
 
     // Finish Line (Checkerboard)
     const finishX = this.unitsToPixels(this.options.trackLengthUnits);
