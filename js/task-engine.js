@@ -963,7 +963,7 @@ class TaskEngine {
           ${s1.fields.map(f => `
             <div class="input-group-row">
               <label for="input-s1-${f.key}" class="field-label">
-                <strong>${isVi ? f.labelVi : f.label}:</strong>
+                <strong lang="en">${f.label}:</strong>
               </label>
               <div class="input-with-unit">
                 <input type="text" inputmode="decimal" id="input-s1-${f.key}" class="input-field" placeholder="" value="${this.studentInputs.step1[f.key] !== undefined ? this.studentInputs.step1[f.key] : ''}" />

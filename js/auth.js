@@ -77,7 +77,7 @@
       switchToRegister: 'Tạo tài khoản ngay',
       alreadyHaveAccount: 'Đã có tài khoản?',
       switchToLogin: 'Đăng nhập ngay',
-      guestBtn: '🚀 Trải nghiệm ngay (Chế độ Khách)',
+      guestBtn: 'Trải nghiệm ngay (Chế độ Khách)',
       orDivider: 'hoặc',
       orSocial: 'hoặc đăng nhập nhanh bằng Google',
       forgot: 'Quên mật khẩu? Hãy nhờ thầy cô hoặc phụ huynh hỗ trợ đặt lại.',
@@ -145,7 +145,7 @@
       switchToRegister: 'Create one now',
       alreadyHaveAccount: 'Already have an account?',
       switchToLogin: 'Sign in now',
-      guestBtn: '🚀 Quick Explore (Guest Mode)',
+      guestBtn: 'Quick Explore (Guest Mode)',
       orDivider: 'or',
       orSocial: 'or continue with Google',
       forgot: 'Forgot your password? Ask your teacher or parent to help reset it.',
@@ -494,7 +494,6 @@
       <!-- PHẦN 2: KHỐI BẮT ĐẦU (GUEST MODE) TÁCH BIỆT RÕ RÀNG -->
       <div class="splash-guest-card" id="splash-guest-card">
         <button type="button" class="btn-guest-start" id="rml-auth-guest-btn">
-          <span class="guest-btn-icon">🚀</span>
           <span class="guest-btn-text">${escapeHtml(t.guestBtn)}</span>
           <span class="guest-btn-arrow">➔</span>
         </button>
