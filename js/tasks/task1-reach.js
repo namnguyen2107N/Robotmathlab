@@ -13,7 +13,7 @@ window.Task1Reach = {
   taglineVi: 'Hiểu vấn đề, lập kế hoạch và thực hiện',
 
   // Problem description with bracketed vocab terms
-  descriptionEn: 'A robot needs to travel 42 meters at a constant speed of 7 meters per second. How many seconds does the robot need to reach the destination?',
+  descriptionEn: 'A [robot]* needs to [travel]* 42 [meter]*s at a constant [speed]* of 7 [meter]*s per [second]*. How many [second]*s does the [robot]* need to [reach]* the [destination]*?',
   descriptionVi: 'Một rô-bốt cần di chuyển quãng đường 42 mét với vận tốc không đổi 7 mét/giây. Hỏi rô-bốt cần bao nhiêu giây để đến đích?',
 
   // Problem parameters

@@ -19,7 +19,7 @@ window.Task2Fix = {
   taglineVi: 'Kiểm tra, phát hiện, giải thích và điều chỉnh',
 
   // Problem description: neutral, accurate
-  descriptionEn: 'A robot needs to travel 1.2 kilometers at a constant speed of 4 meters per second. How many minutes does the robot need to reach the destination?',
+  descriptionEn: 'A [robot]* needs to [travel]* 1.2 [kilometer]*s at a constant [speed]* of 4 [meter]*s per [second]*. How many [minute]*s does the [robot]* need to [reach]* the [destination]*?',
   descriptionVi: 'Một rô-bốt cần di chuyển quãng đường 1,2 km với vận tốc không đổi 4 mét/giây. Hỏi rô-bốt cần bao nhiêu phút để đến đích?',
 
   // Problem parameters
