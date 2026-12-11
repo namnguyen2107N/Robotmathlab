@@ -1234,23 +1234,26 @@ class TaskEngine {
     const task = this.taskConfig;
     const t = (k, p) => window.I18N ? window.I18N.t(k, p) : k;
 
-    // Editable parameters are either entered here or transferred from a
-    // validated Step 2 calculation. Fixed parameters come from the mission.
-    const prefilledSpeed = s3.canEditSpeed ? '' : (s3.defaultSpeed ?? task.robotSpeed ?? '');
-    const prefilledTime = s3.canEditTime ? '' : (s3.defaultTime ?? task.correctTime ?? '');
+    // Step 3 reviews the values confirmed in Steps 1–2. Locking these values
+    // keeps the calculation and robot simulation in sync and prevents an
+    // accidental edit before the learner checks the track.
+    const prefilledSpeed = s3.defaultSpeed ?? this.studentInputs.step2.calcResult ?? this.studentInputs.step1.speed ?? task.robotSpeed ?? '';
+    const prefilledTime = s3.defaultTime ?? this.studentInputs.step3.time ?? this.studentInputs.step2.calcResult ?? task.correctTime ?? '';
+    const lockSpeed = s3.lockParameters === true || s3.lockSpeed === true || s3.canEditSpeed === false;
+    const lockTime = s3.lockParameters === true || s3.lockTime === true || s3.canEditTime === false;
     const hasPositiveParameter = value => {
       const parsed = Number(String(value ?? '').trim().replace(',', '.'));
       return Number.isFinite(parsed) && parsed > 0;
     };
-    const initialSpeed = s3.canEditSpeed
+    const initialSpeed = !lockSpeed
       ? this.studentInputs.step3.speed
       : prefilledSpeed;
-    const initialTime = s3.canEditTime
+    const initialTime = !lockTime
       ? this.studentInputs.step3.time
       : prefilledTime;
     const trackReadyInitially = hasPositiveParameter(initialSpeed) && hasPositiveParameter(initialTime);
-    const internalSpeed = s3.canEditSpeed ? (this.studentInputs.step3.speed ?? '') : prefilledSpeed;
-    const internalTime = s3.canEditTime ? (this.studentInputs.step3.time ?? '') : prefilledTime;
+    const internalSpeed = !lockSpeed ? (this.studentInputs.step3.speed ?? '') : prefilledSpeed;
+    const internalTime = !lockTime ? (this.studentInputs.step3.time ?? '') : prefilledTime;
 
     container.innerHTML = `
       <div class="step-view animate-fade-in">
@@ -1269,30 +1272,19 @@ class TaskEngine {
         <!-- Robot Parameter Controls (PS6) -->
         <div class="robot-params-panel">
           <div class="param-row">
-            <label class="param-label" for="${s3.canEditSpeed ? 'param-speed-entry' : 'param-speed-display'}">
+            <label class="param-label" for="param-speed-entry">
               <span>${t('s3_speed_label')}</span>
               <span class="unit-tag">${task.speedUnit}</span>
             </label>
-            ${s3.canEditSpeed ? `
-              <input type="number" step="any" id="param-speed-entry" class="input-field" value="${internalSpeed}" placeholder="${t('s3_param_placeholder')}" />
-            ` : `
-              <input type="hidden" id="param-speed" value="${prefilledSpeed}" />
-              <div class="locked-field-badge" id="param-speed-display">${prefilledSpeed} ${task.speedUnit}</div>
-            `}
+            <input type="number" step="any" id="param-speed-entry" class="input-field${lockSpeed ? ' locked-input' : ''}" value="${internalSpeed}" placeholder="${t('s3_param_placeholder')}" ${lockSpeed ? `readonly aria-readonly="true" title="${t('s3_speed_locked')}"` : ''} />
           </div>
 
           <div class="param-row">
-            <label class="param-label" for="${s3.canEditTime ? 'param-time-entry' : 'param-time-display'}">
+            <label class="param-label" for="param-time-entry">
               <span>${t('s3_time_label')}</span>
               <span class="unit-tag">${task.timeUnit}</span>
             </label>
-            ${s3.canEditTime ? `
-              <input type="hidden" id="param-time" value="${internalTime}" />
-              <input type="number" step="any" id="param-time-entry" class="input-field" value="${internalTime}" placeholder="${t('s3_param_placeholder')}" />
-            ` : `
-              <input type="hidden" id="param-time" value="${prefilledTime}" />
-              <input type="number" step="any" id="param-time-display" class="input-field" value="${prefilledTime}" readonly aria-label="${t('s3_time_locked')}" style="background:#f1f5f9; cursor:not-allowed;" />
-            `}
+            <input type="number" step="any" id="param-time-entry" class="input-field${lockTime ? ' locked-input' : ''}" value="${internalTime}" placeholder="${t('s3_param_placeholder')}" ${lockTime ? `readonly aria-readonly="true" title="${t('s3_time_locked')}"` : ''} />
           </div>
         </div>
 

@@ -74,8 +74,9 @@ window.Task2Fix = {
     promptVi: 'Chạy thử phương án đề xuất (Thời gian = 240 giây) trên Virtual Robot Track để quan sát kết quả:',
     defaultSpeed: 4,
     defaultTime: 240, // 240 seconds standardized trial run
-    canEditSpeed: true,
-    canEditTime: true
+    lockParameters: true,
+    canEditSpeed: false,
+    canEditTime: false
   },
 
   // Step 4: Look Back

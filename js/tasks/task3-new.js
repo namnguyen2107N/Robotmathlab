@@ -70,7 +70,9 @@ window.Task3New = {
     promptEn: 'Enter the speed you calculated. The robot will run for 300 s (5 minutes).',
     promptVi: 'Nhập vận tốc em đã tính; thời gian của nhiệm vụ được cố định. Sau đó kiểm tra trên Virtual Robot Track:',
     defaultTime: 300,
-    canEditSpeed: true, // Editable speed parameter
+    defaultSpeed: 5,
+    lockParameters: true,
+    canEditSpeed: false,
     canEditTime: false, // Time is fixed by the problem (5 min = 300 s)
     targetParam: 'speed',
     noteEn: 'Use your calculated speed to test whether the robot reaches the destination on time.',

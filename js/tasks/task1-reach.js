@@ -63,8 +63,10 @@ window.Task1Reach = {
   // Step 3: Execute
   step3: {
     defaultSpeed: 7,
-    canEditSpeed: true,
-    canEditTime: true,
+    defaultTime: 6,
+    lockParameters: true,
+    canEditSpeed: false,
+    canEditTime: false,
     targetParam: 'time'
   },
 

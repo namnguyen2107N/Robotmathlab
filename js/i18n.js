@@ -155,9 +155,9 @@
       s2_btn_next: 'Confirm & Continue',
 
       s3_speed_label: 'Robot Speed:',
-      s3_speed_locked: '🔒 Fixed by problem',
+      s3_speed_locked: '🔒 Confirmed in previous step',
       s3_time_label: 'Running Time:',
-      s3_time_locked: '🔒 Fixed by problem',
+      s3_time_locked: '🔒 Confirmed in previous step',
       s3_param_placeholder: 'Enter a value',
       s3_btn_back: '← Back',
       s3_btn_run: '🚀 Run Robot',
@@ -341,9 +341,9 @@
       s2_btn_next: 'Xác nhận & Tiếp tục',
 
       s3_speed_label: 'Vận tốc Robot:',
-      s3_speed_locked: '🔒 Cố định theo bài toán',
+      s3_speed_locked: '🔒 Đã xác nhận ở bước trước',
       s3_time_label: 'Thời gian chạy:',
-      s3_time_locked: '🔒 Cố định theo bài toán',
+      s3_time_locked: '🔒 Đã xác nhận ở bước trước',
       s3_param_placeholder: 'Nhập giá trị',
       s3_btn_back: '← Quay lại',
       s3_btn_run: '🚀 Chạy Robot',

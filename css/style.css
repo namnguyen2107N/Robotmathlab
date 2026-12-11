@@ -2402,6 +2402,19 @@ body.view-start-screen #main-view {
   font-weight: 700;
 }
 
+.locked-input[readonly] {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+  color: #312e81;
+  cursor: not-allowed;
+  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.08);
+}
+
+.locked-input[readonly]:focus {
+  outline: 3px solid rgba(99, 102, 241, 0.28);
+  outline-offset: 2px;
+}
+
 .param-badge {
   background: white;
   border: 3px solid var(--border-thick);

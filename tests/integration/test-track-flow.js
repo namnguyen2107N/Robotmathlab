@@ -341,12 +341,10 @@ function runTests() {
   const openTrackBtn = document.getElementById('btn-open-track');
   if (!openTrackBtn) throw new Error('Missing #btn-open-track in Step 3');
   const speedEntry1 = document.getElementById('param-speed-entry');
-  if (!speedEntry1 || speedEntry1.value !== '' || !openTrackBtn.classList.contains('hidden')) {
-    throw new Error('Task 1 must require a blank speed input before opening the track');
+  const timeEntry1 = document.getElementById('param-time-entry');
+  if (!speedEntry1 || speedEntry1.value !== '7' || !speedEntry1.attributes.readonly || !timeEntry1 || timeEntry1.value !== '6' || !timeEntry1.attributes.readonly || openTrackBtn.classList.contains('hidden')) {
+    throw new Error('Task 1 parameters must be locked to the verified values 7 m/s and 6 s');
   }
-  speedEntry1.value = '7';
-  speedEntry1.oninput();
-  if (openTrackBtn.classList.contains('hidden')) throw new Error('Track should open after speed is entered');
   const oldRunBtn = document.getElementById('btn-run-robot');
   if (oldRunBtn) throw new Error('Direct #btn-run-robot should not exist in Step 3');
   console.log('✓ Step 3 has button:', openTrackBtn.innerText);
@@ -394,7 +392,7 @@ function runTests() {
   trackBackBtn.onclick();
   if (!trackView.classList.contains('hidden')) throw new Error('Track view should be hidden after back click');
   if (configView.classList.contains('hidden')) throw new Error('Config view should be visible after back click');
-  const paramTimeInput = document.getElementById('param-time');
+  const paramTimeInput = document.getElementById('param-time-entry');
   if (!paramTimeInput || paramTimeInput.value != '6') throw new Error('Inputs should be preserved when returning (expected 6)');
   const restoredSpeed = document.getElementById('param-speed-entry');
   if (!restoredSpeed || restoredSpeed.value !== '7') throw new Error('Entered speed should be preserved when returning');
@@ -480,23 +478,13 @@ function runTests() {
 
   // The trial time is given in the prompt, but the learner enters it.
   const s3TimeEntry = document.getElementById('param-time-entry');
-  if (!s3TimeEntry || s3TimeEntry.value !== '') {
-    throw new Error('Task 2 running time should start as an empty editable input');
+  if (!s3TimeEntry || s3TimeEntry.value !== '240' || !s3TimeEntry.attributes.readonly) {
+    throw new Error('Task 2 running time must be locked to the 240 s trial value');
   }
-  console.log('✓ Task 2 Step 3 has an empty Running Time input');
+  console.log('✓ Task 2 Step 3 locks the 240 s trial time');
   const speedEntry2 = document.getElementById('param-speed-entry');
-  if (!speedEntry2 || speedEntry2.value !== '' || !document.getElementById('btn-open-track').classList.contains('hidden')) {
-    throw new Error('Task 2 must require a blank speed input before opening the track');
-  }
-  speedEntry2.value = '4';
-  speedEntry2.oninput();
-  if (!document.getElementById('btn-open-track').classList.contains('hidden')) {
-    throw new Error('Task 2 track must remain closed until running time is entered');
-  }
-  s3TimeEntry.value = '240';
-  s3TimeEntry.oninput();
-  if (document.getElementById('btn-open-track').classList.contains('hidden')) {
-    throw new Error('Task 2 track should open after speed and running time are entered');
+  if (!speedEntry2 || speedEntry2.value !== '4' || !speedEntry2.attributes.readonly || document.getElementById('btn-open-track').classList.contains('hidden')) {
+    throw new Error('Task 2 parameters must be locked to 4 m/s and 240 s');
   }
 
   // Open track and run trial: 4 m/s * 240 s = 960 m vs target 1200 m
@@ -587,18 +575,16 @@ function runTests() {
   if (engine3.polya.currentStep !== 3) throw new Error('Expected Step 3 in Task 3');
   console.log('✓ Task 3 Step 2 completed: v = s ÷ t = 5 m/s');
 
-  // Step 3: speed must be entered by the learner; time remains fixed at 300s.
+  // Step 3: both verified parameters are shown read-only for review.
   const s3SpeedInput = document.getElementById('param-speed-entry');
-  const s3TimeInput3 = document.getElementById('param-time-display');
-  if (!s3SpeedInput || s3SpeedInput.value !== '' || !document.getElementById('btn-open-track').classList.contains('hidden')) {
-    throw new Error('Task 3 must require a blank speed input before opening the track');
+  const s3TimeInput3 = document.getElementById('param-time-entry');
+  if (!s3SpeedInput || s3SpeedInput.value !== '5' || !s3SpeedInput.attributes.readonly || !document.getElementById('btn-open-track') || document.getElementById('btn-open-track').classList.contains('hidden')) {
+    throw new Error('Task 3 speed must be locked to the calculated value 5 m/s');
   }
-  if (!s3TimeInput3 || s3TimeInput3.value != '300') {
+  if (!s3TimeInput3 || s3TimeInput3.value != '300' || !s3TimeInput3.attributes.readonly) {
     throw new Error(`Expected Step 3 time = 300, got ${s3TimeInput3 ? s3TimeInput3.value : 'null'}`);
   }
-  s3SpeedInput.value = '5';
-  s3SpeedInput.oninput();
-  console.log('✓ Task 3 Step 3 accepts student-entered speed and keeps time = 300 s');
+  console.log('✓ Task 3 Step 3 locks speed = 5 m/s and time = 300 s');
 
   // Open track and run
   document.getElementById('btn-open-track').onclick();
