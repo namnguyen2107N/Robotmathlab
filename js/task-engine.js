@@ -104,6 +104,33 @@ class TaskEngine {
   }
 
   /**
+   * Return to the first data-entry step so the learner can correct a value
+   * that was entered incorrectly before running the check again.
+   */
+  editInputDataFromTrack() {
+    if (this.sim) {
+      this.sim.destroy();
+      this.sim = null;
+    }
+    this._openTrackPromise = null;
+    this._openTrackToken += 1;
+    this.lastRunResult = null;
+    this.studentInputs.step2 = {};
+    this.studentInputs.step3 = {};
+    this.studentInputs.step4 = {};
+
+    if (this.polya) {
+      this.polya.currentStep = 1;
+      this.polya.highestStepReached = 1;
+      this.polya.stepCompleted = { 1: false, 2: false, 3: false, 4: false };
+      this.polya.attemptsInCurrentStep = 0;
+    }
+
+    this.trackReturnContext = 'step3';
+    this.closeTrackView();
+  }
+
+  /**
    * Load and initialize a task
    */
   loadTask(taskConfig, studentName = 'Student') {
@@ -400,6 +427,9 @@ class TaskEngine {
               <button type="button" class="btn-secondary hidden" id="btn-track-rerun">
                 ${t('track_btn_rerun')}
               </button>
+              <button type="button" class="btn-secondary hidden" id="btn-track-edit-inputs">
+                ${t('track_btn_edit_inputs')}
+              </button>
               <button type="button" class="btn-primary btn-track-continue hidden" id="btn-track-go-step4">
                 ${t('track_btn_continue_step4')}
               </button>
@@ -458,6 +488,9 @@ class TaskEngine {
         this.executeSimulationRun();
       };
     }
+
+    const trackEditInputsBtn = document.getElementById('btn-track-edit-inputs');
+    if (trackEditInputsBtn) trackEditInputsBtn.onclick = () => this.editInputDataFromTrack();
 
     const trackGoStep4Btn = document.getElementById('btn-track-go-step4');
     if (trackGoStep4Btn) trackGoStep4Btn.onclick = () => this.continueFromTrack();
@@ -632,6 +665,7 @@ class TaskEngine {
     const runBtn = document.getElementById('btn-track-run-robot');
     const rerunBtn = document.getElementById('btn-track-rerun');
     const contBtn = document.getElementById('btn-track-go-step4');
+    const editInputsBtn = document.getElementById('btn-track-edit-inputs');
     const statusBox = document.getElementById('sim-status-box');
     const resultCard = document.getElementById('track-result-card');
 
@@ -656,6 +690,7 @@ class TaskEngine {
         runBtn.classList.remove('hidden');
       }
       if (rerunBtn) rerunBtn.classList.add('hidden');
+      if (editInputsBtn) editInputsBtn.classList.add('hidden');
       if (contBtn) contBtn.classList.add('hidden');
       if (statusBox) {
         statusBox.classList.remove('is-error');
@@ -708,6 +743,7 @@ class TaskEngine {
 
     const runBtn = document.getElementById('btn-track-run-robot');
     const rerunBtn = document.getElementById('btn-track-rerun');
+    const editInputsBtn = document.getElementById('btn-track-edit-inputs');
     const contBtn = document.getElementById('btn-track-go-step4');
     if (runBtn) {
       runBtn.classList.add('hidden');
@@ -717,6 +753,10 @@ class TaskEngine {
     if (rerunBtn) {
       rerunBtn.classList.remove('hidden');
       rerunBtn.innerText = t('track_btn_rerun');
+    }
+    if (editInputsBtn) {
+      editInputsBtn.classList.remove('hidden');
+      editInputsBtn.innerText = t('track_btn_edit_inputs');
     }
     if (contBtn) {
       contBtn.classList.remove('hidden');
@@ -1237,8 +1277,22 @@ class TaskEngine {
     // Step 3 reviews the values confirmed in Steps 1–2. Locking these values
     // keeps the calculation and robot simulation in sync and prevents an
     // accidental edit before the learner checks the track.
-    const prefilledSpeed = s3.defaultSpeed ?? this.studentInputs.step2.calcResult ?? this.studentInputs.step1.speed ?? task.robotSpeed ?? '';
-    const prefilledTime = s3.defaultTime ?? this.studentInputs.step3.time ?? this.studentInputs.step2.calcResult ?? task.correctTime ?? '';
+    const step1Speed = this.studentInputs.step1?.speed;
+    const step2Result = this.studentInputs.step2?.calcResult;
+    const prefilledSpeed = step1Speed
+      ?? (s3.targetParam === 'speed' ? step2Result : undefined)
+      ?? s3.defaultSpeed
+      ?? task.robotSpeed
+      ?? '';
+    // Task 2 intentionally starts with its fixed 240 s trial. Other tasks
+    // should carry the learner's calculated value into the verification step.
+    const prefilledTime = task.id === 'task2-fix'
+      ? (s3.defaultTime ?? this.studentInputs.step3.time ?? step2Result ?? task.correctTime ?? '')
+      : ((s3.targetParam === 'time' ? step2Result : undefined)
+        ?? s3.defaultTime
+        ?? this.studentInputs.step3.time
+        ?? task.correctTime
+        ?? '');
     const lockSpeed = s3.lockParameters === true || s3.lockSpeed === true || s3.canEditSpeed === false;
     const lockTime = s3.lockParameters === true || s3.lockTime === true || s3.canEditTime === false;
     const hasPositiveParameter = value => {
@@ -1366,12 +1420,14 @@ class TaskEngine {
       }
       const runBtn = document.getElementById('btn-track-run-robot');
       const rerunBtn = document.getElementById('btn-track-rerun');
+      const editInputsBtn = document.getElementById('btn-track-edit-inputs');
       const contBtn = document.getElementById('btn-track-go-step4');
       const status = document.getElementById('sim-status-box');
       const result = document.getElementById('track-result-card');
       this.lastRunResult = null;
       if (runBtn) runBtn.disabled = true;
       if (rerunBtn) rerunBtn.classList.add('hidden');
+      if (editInputsBtn) editInputsBtn.classList.add('hidden');
       if (contBtn) contBtn.classList.add('hidden');
       if (result) {
         result.className = 'track-result-card hidden';
@@ -1400,12 +1456,14 @@ class TaskEngine {
     // Disable run button while running
     const runBtn = document.getElementById('btn-track-run-robot');
     const rerunBtn = document.getElementById('btn-track-rerun');
+    const editInputsBtn = document.getElementById('btn-track-edit-inputs');
     const contBtn = document.getElementById('btn-track-go-step4');
     if (runBtn) {
       runBtn.disabled = true;
       runBtn.innerText = t('track_btn_running');
     }
     if (rerunBtn) rerunBtn.classList.add('hidden');
+    if (editInputsBtn) editInputsBtn.classList.add('hidden');
     if (contBtn) contBtn.classList.add('hidden');
 
     const statusBox = document.getElementById('sim-status-box');
