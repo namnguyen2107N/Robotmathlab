@@ -468,15 +468,15 @@ function runTests() {
   if (engine2.polya.currentStep !== 2) throw new Error('Expected Step 2 in Task 2');
   console.log('✓ Task 2 Step 1 completed (1.2km = 1200m, 4m/s, target: time in minutes)');
 
-  // Step 2: formula f1 (t = 1200 ÷ 4 = 300s = 5min), calc = 300
+  // Step 2: enter a 240s trial value so the mismatch/revision flow can be checked.
   checkIncorrectCalculation(engine2, 240);
   selectRadio('s2-formula', 'f1');
-  document.getElementById('input-s2-calc').value = '300';
+  document.getElementById('input-s2-calc').value = '240';
   document.getElementById('btn-submit-step-2').onclick();
   if (engine2.polya.currentStep !== 3) throw new Error('Expected Step 3 in Task 2');
-  console.log('✓ Task 2 Step 2 completed (calc = 300s = 5 min)');
+  console.log('✓ Task 2 Step 2 completed (learner-entered trial = 240s)');
 
-  // The trial time is given in the prompt, but the learner enters it.
+  // Step 3 must use the learner-entered value, not overwrite it with a default.
   const s3TimeEntry = document.getElementById('param-time-entry');
   if (!s3TimeEntry || s3TimeEntry.value !== '240' || !s3TimeEntry.attributes.readonly || !s3TimeEntry.attributes.disabled) {
     throw new Error('Task 2 running time must be locked to the 240 s trial value');

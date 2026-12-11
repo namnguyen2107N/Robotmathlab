@@ -1327,15 +1327,16 @@ class TaskEngine {
       ?? s3.defaultSpeed
       ?? task.robotSpeed
       ?? '';
-    // Task 2 intentionally starts with its fixed 240 s trial. Other tasks
-    // should carry the learner's calculated value into the verification step.
-    const prefilledTime = task.id === 'task2-fix'
-      ? (s3.defaultTime ?? this.studentInputs.step3.time ?? step2Result ?? task.correctTime ?? '')
-      : ((s3.targetParam === 'time' ? step2Result : undefined)
-        ?? s3.defaultTime
-        ?? this.studentInputs.step3.time
-        ?? task.correctTime
-        ?? '');
+    // Always carry the learner's submitted calculation into the verification
+    // step. A task default is only a fallback when no earlier value exists.
+    const learnerTime = (s3.targetParam === 'time' || task.id === 'task2-fix')
+      ? step2Result
+      : undefined;
+    const prefilledTime = learnerTime
+      ?? s3.defaultTime
+      ?? this.studentInputs.step3.time
+      ?? task.correctTime
+      ?? '';
     const lockSpeed = s3.lockParameters === true || s3.lockSpeed === true || s3.canEditSpeed === false;
     const lockTime = s3.lockParameters === true || s3.lockTime === true || s3.canEditTime === false;
     const hasPositiveParameter = value => {

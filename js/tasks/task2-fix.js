@@ -70,8 +70,8 @@ window.Task2Fix = {
 
   // Step 3: Execute (Initial Trial Run)
   step3: {
-    promptEn: 'Test the proposed trial run (Time = 240 s) on the Virtual Robot Track to observe the outcome:',
-    promptVi: 'Chạy thử phương án đề xuất (Thời gian = 240 giây) trên Virtual Robot Track để quan sát kết quả:',
+    promptEn: 'Test the time you entered in Step 2 on the Virtual Robot Track to observe the outcome:',
+    promptVi: 'Chạy thử thời gian em đã nhập ở Bước 2 trên Virtual Robot Track để quan sát kết quả:',
     defaultSpeed: 4,
     defaultTime: 240, // 240 seconds standardized trial run
     lockParameters: true,
