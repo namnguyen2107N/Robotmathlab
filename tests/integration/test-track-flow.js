@@ -342,7 +342,7 @@ function runTests() {
   if (!openTrackBtn) throw new Error('Missing #btn-open-track in Step 3');
   const speedEntry1 = document.getElementById('param-speed-entry');
   const timeEntry1 = document.getElementById('param-time-entry');
-  if (!speedEntry1 || speedEntry1.value !== '7' || !speedEntry1.attributes.readonly || !timeEntry1 || timeEntry1.value !== '6' || !timeEntry1.attributes.readonly || openTrackBtn.classList.contains('hidden')) {
+  if (!speedEntry1 || speedEntry1.value !== '7' || !speedEntry1.attributes.readonly || !speedEntry1.attributes.disabled || !timeEntry1 || timeEntry1.value !== '6' || !timeEntry1.attributes.readonly || !timeEntry1.attributes.disabled || openTrackBtn.classList.contains('hidden')) {
     throw new Error('Task 1 parameters must be locked to the verified values 7 m/s and 6 s');
   }
   const oldRunBtn = document.getElementById('btn-run-robot');
@@ -478,12 +478,12 @@ function runTests() {
 
   // The trial time is given in the prompt, but the learner enters it.
   const s3TimeEntry = document.getElementById('param-time-entry');
-  if (!s3TimeEntry || s3TimeEntry.value !== '240' || !s3TimeEntry.attributes.readonly) {
+  if (!s3TimeEntry || s3TimeEntry.value !== '240' || !s3TimeEntry.attributes.readonly || !s3TimeEntry.attributes.disabled) {
     throw new Error('Task 2 running time must be locked to the 240 s trial value');
   }
   console.log('✓ Task 2 Step 3 locks the 240 s trial time');
   const speedEntry2 = document.getElementById('param-speed-entry');
-  if (!speedEntry2 || speedEntry2.value !== '4' || !speedEntry2.attributes.readonly || document.getElementById('btn-open-track').classList.contains('hidden')) {
+  if (!speedEntry2 || speedEntry2.value !== '4' || !speedEntry2.attributes.readonly || !speedEntry2.attributes.disabled || document.getElementById('btn-open-track').classList.contains('hidden')) {
     throw new Error('Task 2 parameters must be locked to 4 m/s and 240 s');
   }
 
@@ -578,10 +578,10 @@ function runTests() {
   // Step 3: both verified parameters are shown read-only for review.
   const s3SpeedInput = document.getElementById('param-speed-entry');
   const s3TimeInput3 = document.getElementById('param-time-entry');
-  if (!s3SpeedInput || s3SpeedInput.value !== '5' || !s3SpeedInput.attributes.readonly || !document.getElementById('btn-open-track') || document.getElementById('btn-open-track').classList.contains('hidden')) {
+  if (!s3SpeedInput || s3SpeedInput.value !== '5' || !s3SpeedInput.attributes.readonly || !s3SpeedInput.attributes.disabled || !document.getElementById('btn-open-track') || document.getElementById('btn-open-track').classList.contains('hidden')) {
     throw new Error('Task 3 speed must be locked to the calculated value 5 m/s');
   }
-  if (!s3TimeInput3 || s3TimeInput3.value != '300' || !s3TimeInput3.attributes.readonly) {
+  if (!s3TimeInput3 || s3TimeInput3.value != '300' || !s3TimeInput3.attributes.readonly || !s3TimeInput3.attributes.disabled) {
     throw new Error(`Expected Step 3 time = 300, got ${s3TimeInput3 ? s3TimeInput3.value : 'null'}`);
   }
   console.log('✓ Task 3 Step 3 locks speed = 5 m/s and time = 300 s');

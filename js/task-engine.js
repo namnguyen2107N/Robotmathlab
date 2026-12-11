@@ -1276,7 +1276,7 @@ class TaskEngine {
               <span>${t('s3_speed_label')}</span>
               <span class="unit-tag">${task.speedUnit}</span>
             </label>
-            <input type="number" step="any" id="param-speed-entry" class="input-field${lockSpeed ? ' locked-input' : ''}" value="${internalSpeed}" placeholder="${t('s3_param_placeholder')}" ${lockSpeed ? `readonly aria-readonly="true" title="${t('s3_speed_locked')}"` : ''} />
+            <input type="number" step="any" id="param-speed-entry" class="input-field${lockSpeed ? ' locked-input' : ''}" value="${internalSpeed}" placeholder="${t('s3_param_placeholder')}" ${lockSpeed ? `readonly disabled aria-readonly="true" aria-disabled="true" title="${t('s3_speed_locked')}"` : ''} />
           </div>
 
           <div class="param-row">
@@ -1284,7 +1284,7 @@ class TaskEngine {
               <span>${t('s3_time_label')}</span>
               <span class="unit-tag">${task.timeUnit}</span>
             </label>
-            <input type="number" step="any" id="param-time-entry" class="input-field${lockTime ? ' locked-input' : ''}" value="${internalTime}" placeholder="${t('s3_param_placeholder')}" ${lockTime ? `readonly aria-readonly="true" title="${t('s3_time_locked')}"` : ''} />
+            <input type="number" step="any" id="param-time-entry" class="input-field${lockTime ? ' locked-input' : ''}" value="${internalTime}" placeholder="${t('s3_param_placeholder')}" ${lockTime ? `readonly disabled aria-readonly="true" aria-disabled="true" title="${t('s3_time_locked')}"` : ''} />
           </div>
         </div>
 
