@@ -372,3 +372,73 @@
     font-size: 0.92rem;
   }
 }
+
+/* Final mobile pass: these rules intentionally come last so they win over
+   legacy mobile tweaks above and keep every page in the same visual system. */
+@media (max-width: 700px) {
+  .header-container { padding: 0.55rem 0.7rem 0.45rem; gap: 0.35rem; }
+  .brand-link { justify-content: center; }
+  .brand-sub { display: none; }
+  .header-tools--compact { justify-content: space-between; gap: 0.28rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.2rem; }
+  .header-tools--compact::-webkit-scrollbar { display: none; }
+  .header-tools-divider { display: none; }
+  .btn-header-auth { min-height: 2.55rem; padding: 0.35rem 0.55rem; }
+  .btn-header-auth .auth-btn-text { display: none; }
+  .btn-header-journal, .btn-header-ranking { min-height: 2.55rem; padding: 0.35rem 0.55rem; font-size: 0; }
+  .btn-header-journal::first-letter, .btn-header-ranking span:first-child { font-size: 1.15rem; }
+  #header-ranking-text { display: none; }
+  .header-student-tag #header-student-name { display: none; }
+  .btn-header-icon { width: 2.55rem; height: 2.55rem; }
+
+  .hub-hero { padding: 1rem 0.85rem 0.8rem; border-radius: 1.35rem; }
+  .hub-hero-top { flex-direction: column; align-items: stretch; gap: 0.8rem; }
+  .hub-hero-content { width: 100%; text-align: center; }
+  .hub-title { font-size: clamp(1.7rem, 8vw, 2.35rem); }
+  .hub-actions-card { width: 100%; align-items: stretch; }
+  .hub-student-badge-wrap { width: 100%; padding: 0.65rem 0.8rem; }
+  .hub-quick-links, .hub-quick-links > * { width: 100%; }
+  .hub-quick-links > * { text-align: center; }
+  .hub-journey { min-height: 5.2rem; }
+
+  .tasks-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .task-card { min-height: 0; padding: 1.25rem 1rem 1.05rem; border-width: 3px; border-radius: 1.35rem; }
+  .task-card:hover { transform: none; }
+  .task-card-title { font-size: clamp(1.65rem, 8vw, 2.25rem); line-height: 1.18; margin-bottom: 1rem; align-items: flex-start; }
+  .btn-start-task { min-height: 3rem; padding: 0.75rem 1rem; font-size: 1.08rem; border-radius: 1rem; }
+
+  .workspace-top-bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.65rem; padding: 0.8rem; }
+  .btn-back-hub { width: 100%; min-height: 2.8rem; padding: 0.6rem 0.8rem; }
+  .workspace-task-header { width: 100%; justify-content: center; text-align: center; }
+  .workspace-top-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 0.55rem; }
+  .btn-tool-pill { min-height: 2.75rem; padding: 0.55rem 0.45rem; font-size: 0.95rem; }
+  .problem-card, .step-form-card { padding: 1rem; }
+  .problem-text-en { font-size: 1.12rem; line-height: 1.55; padding: 0.85rem 0.9rem; overflow-wrap: anywhere; }
+  .input-group-row { padding: 0.7rem 0.8rem; }
+
+  .track-top-bar { flex-direction: column; align-items: stretch; gap: 0.65rem; padding: 0.8rem; }
+  .track-mission-header { justify-content: center; text-align: center; }
+  .track-target-pill { width: 100%; justify-content: center; }
+  .track-card-header { flex-direction: column; align-items: stretch; gap: 0.55rem; }
+  .track-instruction-text { text-align: center; }
+  .canvas-wrapper, .track-canvas-wrapper { height: min(58vw, 250px); min-height: 190px; }
+  .modal-card { width: calc(100vw - 1.2rem); max-height: calc(100dvh - 1.2rem); }
+}
+
+@media (max-width: 480px) {
+  .header-tools--compact { justify-content: space-between; }
+  .header-student-tag--compact { max-width: 3rem; }
+  .header-student-tag--compact .student-avatar-icon { margin: 0 auto; }
+  .section-title-wrap .section-title { font-size: clamp(1.65rem, 8vw, 2.1rem); }
+  .section-desc { font-size: 0.98rem; }
+}
+
+@media (max-width: 640px) {
+  .splash-screen { padding: max(0.5rem, env(safe-area-inset-top)) max(0.35rem, env(safe-area-inset-right)) max(0.35rem, env(safe-area-inset-bottom)) max(0.35rem, env(safe-area-inset-left)); }
+  .splash-center-stage.grand-stage { max-width: 100%; padding: 2rem 0.4rem 0.25rem; }
+  .splash-top-bar { top: 5px; right: 7px; }
+  .splash-language { min-height: 40px; padding: 4px 8px; font-size: 0.78rem; }
+  .splash-signboard.grand-signboard { max-width: calc(100vw - 1rem); border-width: 3px; border-radius: 20px; }
+  .signboard-inner.grand-inner { padding: 0.85rem 0.7rem 0.75rem; gap: 0.6rem; }
+  .arcade-title.grand-title { font-size: clamp(1.45rem, 8vw, 2rem); line-height: 1.05; }
+  .splash-auth-mount { width: 100%; }
+}

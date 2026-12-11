@@ -1641,6 +1641,25 @@
   }
 }
 
+/* Phone layout: keep the signboard readable without horizontal scrolling. */
+@media (max-width: 640px) {
+  .splash-screen { padding: 0.5rem 0 0.35rem; }
+  .splash-content { justify-content: flex-start; padding-top: 0.4rem; }
+  .splash-center-stage.grand-stage { max-width: calc(100vw - 0.8rem); padding: 2rem 0.4rem 0.25rem; }
+  .splash-top-bar { top: 5px; right: 7px; }
+  .splash-top-tools { gap: 6px; }
+  .splash-language { min-height: 40px; padding: 4px 8px; font-size: 0.78rem; }
+  .btn-splash-tool { min-width: 40px; min-height: 40px; padding: 6px 9px; font-size: 1rem; }
+  .splash-robot.grand-robot { width: min(126px, 38vw); }
+  .splash-signboard.grand-signboard { max-width: calc(100vw - 1rem); border-width: 3px; border-radius: 20px; box-shadow: 0 8px 0 #312e81, 0 16px 30px rgba(79, 70, 229, 0.18); }
+  .signboard-inner.grand-inner { padding: 0.85rem 0.7rem 0.75rem; gap: 0.6rem; border-radius: 17px; }
+  .arcade-title.grand-title { font-size: clamp(1.45rem, 8vw, 2rem); line-height: 1.05; }
+  .arcade-subtitle { font-size: 0.78rem; }
+  .splash-auth-mount { width: 100%; }
+  .splash-arcade-footer.grand-footer { font-size: 0.75rem; }
+  .robot-clamp-hands { padding: 0 8px; font-size: 1.25rem; }
+}
+
 /* Reduced motion support: tone down full-screen rocket sweep only */
 @media (prefers-reduced-motion: reduce) {
   .splash-flying-rocket {
