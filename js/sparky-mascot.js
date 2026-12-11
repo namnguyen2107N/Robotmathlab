@@ -21,6 +21,7 @@
       this.activePointerTarget = null;
       this.activePointerId = null;
       this.hideTimer = null;
+      this.positionKey = 'sparky_pos_v2';
 
       this.onPointerStart = this.onPointerStart.bind(this);
       this.onPointerMove = this.onPointerMove.bind(this);
@@ -86,10 +87,14 @@
 
     showBubble() {
       this.container?.classList.remove('sparky-bubble-hidden');
+      this.bubble?.setAttribute('aria-hidden', 'false');
     }
 
     hideBubble() {
-      if (!this.isDragging) this.container?.classList.add('sparky-bubble-hidden');
+      if (!this.isDragging) {
+        this.container?.classList.add('sparky-bubble-hidden');
+        this.bubble?.setAttribute('aria-hidden', 'true');
+      }
     }
 
     scheduleHide(delay = 7000) {
@@ -100,7 +105,7 @@
     restorePosition() {
       if (typeof localStorage === 'undefined') return;
       try {
-        const savedPos = localStorage.getItem('sparky_pos');
+        const savedPos = localStorage.getItem(this.positionKey);
         if (savedPos) {
           const parsed = JSON.parse(savedPos);
           if (parsed && this.container) {
@@ -258,7 +263,7 @@
 
         try {
           localStorage.setItem(
-            'sparky_pos',
+            this.positionKey,
             JSON.stringify({
               side: this.currentSide,
               right: rightVal,
