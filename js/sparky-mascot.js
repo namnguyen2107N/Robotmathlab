@@ -20,6 +20,7 @@
       this.currentSide = 'bubble-on-left';
       this.activePointerTarget = null;
       this.activePointerId = null;
+      this.hideTimer = null;
 
       this.onPointerStart = this.onPointerStart.bind(this);
       this.onPointerMove = this.onPointerMove.bind(this);
@@ -40,6 +41,7 @@
 
       this.restorePosition();
       this.bindEvents();
+      this.scheduleHide();
     }
 
     getCheerMessages() {
@@ -78,6 +80,21 @@
       if (this.bubble) {
         this.bubble.innerText = randomMsg;
       }
+      this.showBubble();
+      this.scheduleHide(9000);
+    }
+
+    showBubble() {
+      this.container?.classList.remove('sparky-bubble-hidden');
+    }
+
+    hideBubble() {
+      if (!this.isDragging) this.container?.classList.add('sparky-bubble-hidden');
+    }
+
+    scheduleHide(delay = 7000) {
+      clearTimeout(this.hideTimer);
+      this.hideTimer = setTimeout(() => this.hideBubble(), delay);
     }
 
     restorePosition() {
@@ -285,13 +302,11 @@
       }
 
       if (this.bubble) {
-        this.bubble.addEventListener('pointerdown', this.onPointerStart);
-        this.bubble.addEventListener('pointermove', this.onPointerMove);
-        this.bubble.addEventListener('pointerup', this.onPointerEnd);
-        this.bubble.addEventListener('pointercancel', this.onPointerEnd);
+        this.bubble.addEventListener('click', () => this.triggerCheer());
       }
 
       window.addEventListener('resize', this.onResize);
+      window.addEventListener('scroll', () => this.hideBubble(), { passive: true });
     }
   }
 
