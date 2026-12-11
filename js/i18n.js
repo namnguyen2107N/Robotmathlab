@@ -144,6 +144,7 @@
       track_status_ready: 'Ready. Check the parameters, then press "Run Robot".',
       track_status_running: 'Robot is moving at {speed} {speedUnit} for {time} {timeUnit}...',
       track_status_finished: 'Simulation Finished',
+      track_timeout_error: 'The simulation exceeded {seconds} seconds and was stopped. Please check the inputs and try again.',
       track_result_match: 'Target Reached',
       track_result_mismatch: 'Target Missed',
 
@@ -331,6 +332,7 @@
       track_status_ready: 'Sẵn sàng. Kiểm tra thông số rồi bấm "Chạy Robot".',
       track_status_running: 'Robot đang di chuyển với vận tốc {speed} {speedUnit} trong {time} {timeUnit}...',
       track_status_finished: 'Mô phỏng đã kết thúc',
+      track_timeout_error: 'Mô phỏng đã vượt quá {seconds} giây nên đã dừng lại. Hãy kiểm tra lại dữ liệu và thử lại.',
       track_result_match: 'Đã đạt mục tiêu',
       track_result_mismatch: 'Chưa đạt mục tiêu',
 

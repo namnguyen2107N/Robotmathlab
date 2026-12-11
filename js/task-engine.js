@@ -15,6 +15,7 @@ class TaskEngine {
     this._openTrackToken = 0;
     this.attemptCount = 0;
     this.lastRunResult = null;
+    this.simulationTimeoutId = null;
     this.trackReturnContext = 'step3';
     this.studentInputs = {
       step1: {},
@@ -38,6 +39,45 @@ class TaskEngine {
     const raw = String(value ?? '').trim();
     if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw)) return Number(raw.replace(/,/g, ''));
     return raw ? Number(raw.replace(',', '.')) : NaN;
+  }
+
+  clearSimulationTimeout() {
+    if (this.simulationTimeoutId !== null) {
+      clearTimeout(this.simulationTimeoutId);
+      this.simulationTimeoutId = null;
+    }
+  }
+
+  handleSimulationTimeout() {
+    this.simulationTimeoutId = null;
+    if (!this.sim?.isRunning) return;
+
+    this.sim.pause();
+    this.lastRunResult = null;
+    const t = (key, params) => window.I18N ? window.I18N.t(key, params) : key;
+    const runBtn = document.getElementById('btn-track-run-robot');
+    const rerunBtn = document.getElementById('btn-track-rerun');
+    const editInputsBtn = document.getElementById('btn-track-edit-inputs');
+    const contBtn = document.getElementById('btn-track-go-step4');
+    const resultCard = document.getElementById('track-result-card');
+    const statusBox = document.getElementById('sim-status-box');
+
+    if (runBtn) {
+      runBtn.classList.remove('hidden');
+      runBtn.disabled = false;
+      runBtn.innerText = t('track_btn_run');
+    }
+    if (rerunBtn) rerunBtn.classList.add('hidden');
+    if (editInputsBtn) editInputsBtn.classList.add('hidden');
+    if (contBtn) contBtn.classList.add('hidden');
+    if (resultCard) {
+      resultCard.className = 'track-result-card hidden';
+      resultCard.innerHTML = '';
+    }
+    if (statusBox) {
+      statusBox.classList.add('is-error');
+      statusBox.innerText = t('track_timeout_error', { seconds: 20 });
+    }
   }
 
   readSimulationParameters() {
@@ -108,6 +148,7 @@ class TaskEngine {
    * that was entered incorrectly before running the check again.
    */
   editInputDataFromTrack() {
+    this.clearSimulationTimeout();
     if (this.sim) {
       this.sim.destroy();
       this.sim = null;
@@ -134,6 +175,7 @@ class TaskEngine {
    * Load and initialize a task
    */
   loadTask(taskConfig, studentName = 'Student') {
+    this.clearSimulationTimeout();
     if (this.sim) {
       this.sim.destroy();
       this.sim = null;
@@ -244,6 +286,7 @@ class TaskEngine {
   }
 
   handleSimulationFatal() {
+    this.clearSimulationTimeout();
     if (!this.sim || !this.sim.is3D) return;
     const status = document.getElementById('sim-status-box');
     if (status) {
@@ -1411,6 +1454,7 @@ class TaskEngine {
     const time = this.studentInputs.step3.time;
 
     if (!Number.isFinite(speed) || speed <= 0 || !Number.isFinite(time) || time <= 0) {
+      this.clearSimulationTimeout();
       if (window.LogEngine) {
         window.LogEngine.logEvent('INPUT_VALIDATION_FAILED', 'Simulation parameters were not valid', {
           step: 3,
@@ -1443,6 +1487,7 @@ class TaskEngine {
     this.studentInputs.step4.checkResult = undefined;
     this.attemptCount++;
     this.lastRunResult = null;
+    this.clearSimulationTimeout();
     this.studentInputs.step3 = { speed, time };
 
     // Update readout displays immediately
@@ -1501,6 +1546,7 @@ class TaskEngine {
 
     // Robot finish handler (set before start to avoid a first-frame race)
     this.sim.onFinish = () => {
+      this.clearSimulationTimeout();
       const finalDist = Number((speed * time).toPrecision(15));
       const targetDist = task.targetDistance;
       const discrepancy = finalDist - targetDist;
@@ -1541,6 +1587,9 @@ class TaskEngine {
     };
 
     // Start after onFinish is installed (works for 2D and 3D renderers).
+    // Limit wall-clock waiting time while preserving accelerated missions
+    // whose simulated time is intentionally 240–300 seconds.
+    this.simulationTimeoutId = setTimeout(() => this.handleSimulationTimeout(), 20000);
     this.sim.start();
   }
 
