@@ -53,7 +53,7 @@ class SpaceLabController {
     const pause = this.q('space-pause')?.querySelector('span'); if (pause) pause.textContent = this.paused ? c.resume : c.pause;
     const reset = this.q('space-reset')?.querySelector('span'); if (reset) reset.textContent = c.reset;
     const badge = this.q('space-webgl'); if (badge?.dataset.ready === 'true') badge.textContent = c.webgl;
-    const lang = this.q('space-lang'); if (lang) lang.textContent = this.lang === 'vi' ? 'EN' : 'VI';
+    const lang = this.q('space-lang'); if (lang) { lang.textContent = this.lang === 'vi' ? 'VI' : 'EN'; lang.title = this.lang === 'vi' ? 'Chuyển sang English' : 'Switch to Tiếng Việt'; }
   }
 
   syncForm() {
