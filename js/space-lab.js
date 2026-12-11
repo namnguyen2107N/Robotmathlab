@@ -82,7 +82,12 @@ class SpaceLabController {
   timeoutRun() { this.timeoutId = null; if (!this.engine || !this.running) return; this.engine.pause(); this.running = false; this.paused = false; this.q('space-run').disabled = false; this.syncText(); this.setStatus(this.text().timeout, true); }
   rebuild() { this.initEngine(); }
   bind() {
-    this.q('space-lang').onclick = () => { this.lang = this.lang === 'vi' ? 'en' : 'vi'; this.syncText(); this.setStatus(this.running ? (this.paused ? this.text().paused : this.text().running) : this.text().ready); };
+    this.q('space-lang').onclick = () => {
+      if (window.I18N?.toggleLang) { window.I18N.toggleLang(); return; }
+      this.lang = this.lang === 'vi' ? 'en' : 'vi';
+      this.syncText();
+      this.setStatus(this.running ? (this.paused ? this.text().paused : this.text().running) : this.text().ready);
+    };
     this.q('space-run').onclick = () => { if (!this.engine) return; this.clearTimeoutGuard(); this.running = true; this.paused = false; this.engine.reset(false); this.engine.start(); this.q('space-run').disabled = true; this.syncText(); this.setStatus(this.text().running); this.timeoutId = setTimeout(() => this.timeoutRun(), 20000); };
     this.q('space-pause').onclick = () => { if (!this.engine || !this.running) return; if (this.paused) { this.paused = false; this.engine.resume ? this.engine.resume() : this.engine.start(); } else { this.paused = true; this.engine.pause(); } this.syncText(); this.setStatus(this.paused ? this.text().paused : this.text().running); };
     this.q('space-reset').onclick = () => { if (!this.engine) return; this.clearTimeoutGuard(); this.running = false; this.paused = false; this.engine.reset(); this.q('space-time-value').textContent = '0.0 s'; this.q('space-distance-value').textContent = '0.0 m'; this.syncText(); this.setStatus(this.text().ready); };
