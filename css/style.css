@@ -198,7 +198,8 @@ body.kid-theme {
 }
 
 .btn-header-journal,
-.btn-header-ranking {
+.btn-header-ranking,
+.btn-header-3d {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -218,7 +219,8 @@ body.kid-theme {
 }
 
 .btn-header-journal:hover,
-.btn-header-ranking:hover {
+.btn-header-ranking:hover,
+.btn-header-3d:hover {
   background: #c7d2fe;
 }
 
@@ -227,6 +229,12 @@ body.view-hub #header-student-tag {
 }
 
 body.view-hub #btn-header-journal {
+  display: inline-flex !important;
+  align-items: center;
+}
+
+body.view-hub #btn-header-3d,
+body.view-space-lab #btn-header-3d {
   display: inline-flex !important;
   align-items: center;
 }

@@ -384,8 +384,8 @@
   .header-tools-divider { display: none; }
   .btn-header-auth { min-height: 2.55rem; padding: 0.35rem 0.55rem; }
   .btn-header-auth .auth-btn-text { display: none; }
-  .btn-header-journal, .btn-header-ranking { min-height: 2.55rem; padding: 0.35rem 0.55rem; font-size: 0; }
-  .btn-header-journal::first-letter, .btn-header-ranking span:first-child { font-size: 1.15rem; }
+  .btn-header-journal, .btn-header-ranking, .btn-header-3d { min-height: 2.55rem; padding: 0.35rem 0.55rem; font-size: 0; }
+  .btn-header-journal::first-letter, .btn-header-ranking span:first-child, .btn-header-3d::first-letter { font-size: 1.15rem; }
   #header-ranking-text { display: none; }
   .header-student-tag #header-student-name { display: none; }
   .btn-header-icon { width: 2.55rem; height: 2.55rem; }

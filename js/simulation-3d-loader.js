@@ -44,7 +44,7 @@
     if (state.failed) return Promise.reject(state.error || new Error('3D module failed'));
     if (state.promise) return state.promise;
 
-    state.promise = import('./simulation-3d.bundle.js?v=20261210')
+    state.promise = import('./simulation-3d.bundle.js?v=20261211a')
       .then((module) => {
         const Engine = module.Simulation3DEngine || window.Simulation3DEngine;
         if (!Engine) throw new Error('Simulation3DEngine export missing');

@@ -183,6 +183,10 @@ class Simulation3DEngine {
     this.render();
   }
 
+  resume() {
+    if (!this.isRunning && !this.isFinished) this.start();
+  }
+
   reset(logReset = true) {
     this.isRunning = false;
     this.model.reset();

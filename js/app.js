@@ -8,6 +8,7 @@ class AppController {
     this.selectedLanguage = window.I18N?.currentLang || 'en';
     this.currentStudent = localStorage.getItem('rml_student_name') || (this.selectedLanguage === 'vi' ? 'Bé Yêu Toán' : 'Math Explorer');
     this.taskEngine = null;
+    this.spaceLab = typeof SpaceLabController !== 'undefined' ? new SpaceLabController() : null;
     this.activeTaskId = null;
     this.splashScreen = null;
     this.init();
@@ -96,7 +97,7 @@ class AppController {
     // 8. Initial access routing: Clean Separation & Direct Hub Entry for Authenticated Users
     const currentHash = window.location.hash;
     const isTask = currentHash && currentHash.startsWith('#task/');
-    const isSpecialRoute = ['#ranking', '#leaderboard', '#teacher', '#teacher-dashboard'].includes(currentHash);
+    const isSpecialRoute = ['#ranking', '#leaderboard', '#teacher', '#teacher-dashboard', '#space-lab'].includes(currentHash);
     const isHub = currentHash === '#hub';
 
     // Nếu người dùng đã có tài khoản hoặc phiên đã bắt đầu: vào ngay bên trong, loại bỏ #start
@@ -144,6 +145,14 @@ class AppController {
       if (window.TeacherDashboardController) window.TeacherDashboardController.render();
     } else if (hash === '#ranking' || hash === '#leaderboard') {
       if (window.RankingController) window.RankingController.render(window.RankingController.currentCategory);
+    } else if (hash === '#space-lab') {
+      if (this.spaceLab) {
+        this.spaceLab.lang = lang === 'vi' ? 'vi' : 'en';
+        this.spaceLab.syncText();
+        this.spaceLab.setStatus(this.spaceLab.running
+          ? (this.spaceLab.paused ? this.spaceLab.text().paused : this.spaceLab.text().running)
+          : this.spaceLab.text().ready);
+      }
     } else {
       this.renderTaskHubContent();
     }
@@ -303,6 +312,15 @@ class AppController {
     const journalBtn = document.getElementById('btn-header-journal');
     if (journalBtn) journalBtn.innerText = window.I18N.t('btn_journal');
 
+    const spaceLabBtn = document.getElementById('btn-header-3d');
+    if (spaceLabBtn) {
+      const label = isVi ? 'Phòng 3D Space Lab' : '3D Space Lab';
+      spaceLabBtn.title = label;
+      spaceLabBtn.setAttribute('aria-label', label);
+      const spaceLabText = document.getElementById('header-3d-text');
+      if (spaceLabText) spaceLabText.innerText = label;
+    }
+
     const teacherBtn = document.getElementById('btn-header-teacher');
     if (teacherBtn) {
       teacherBtn.title = isVi ? 'Bảng điều khiển Giáo viên' : 'Teacher Dashboard';
@@ -324,12 +342,14 @@ class AppController {
       return;
     }
     document.body.classList.toggle('view-hub', hash === '#hub');
+    document.body.classList.toggle('view-space-lab', hash === '#space-lab');
 
     // 1. Dọn dẹp mô phỏng đang chạy nếu rời khỏi màn hình task
     if (!hash.startsWith('#task/') && this.taskEngine?.sim) {
       this.taskEngine.sim.destroy();
       this.taskEngine.sim = null;
     }
+    if (hash !== '#space-lab') this.spaceLab?.destroy();
 
     // 2. Dọn dẹp tất cả modal backdrop đang mở để tránh kẹt giao diện hoặc khóa cuộn trang
     document.querySelectorAll('.modal-backdrop').forEach(m => {
@@ -403,6 +423,11 @@ class AppController {
       if (window.RankingController) {
         window.RankingController.render();
       }
+    } else if (hash === '#space-lab') {
+      this.hideSplashScreen();
+      this.activeTaskId = null;
+      document.body.classList.remove('view-hub');
+      this.spaceLab.mount(document.getElementById('main-view'));
     } else if (hash.startsWith('#task/')) {
       this.hideSplashScreen();
       const taskId = hash.replace('#task/', '');
