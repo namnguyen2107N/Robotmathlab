@@ -5,6 +5,7 @@
 .space-lab-brand-icon { font-size:2rem; filter:drop-shadow(0 0 14px rgba(103,232,249,.5)); }
 .space-lab-brand h1 { margin:0; color:#f8fafc; font-size:clamp(1rem,2.2vw,1.35rem); line-height:1.2; }
 .space-lab-brand p { margin:.2rem 0 0; color:#94a3b8; font-size:.78rem; }
+.space-lab-brand #space-subtitle,.space-lab-presets { display:none; }
 .space-lab-actions { display:flex; align-items:center; gap:.5rem; flex-shrink:0; }
 .space-lab-badge { padding:.45rem .7rem; border:1px solid rgba(52,211,153,.35); border-radius:999px; color:#34d399; background:rgba(16,185,129,.12); font-size:.72rem; font-weight:800; white-space:nowrap; }
 .space-lab-btn { display:inline-flex; align-items:center; justify-content:center; gap:.3rem; min-height:2.35rem; padding:.42rem .75rem; border:1px solid var(--space-line); border-radius:999px; color:#e0e7ff; background:#1e293b; font:inherit; font-weight:800; text-decoration:none; cursor:pointer; }
